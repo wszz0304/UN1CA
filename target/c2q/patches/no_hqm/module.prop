@@ -1,0 +1,6 @@
+id=no_hqm
+name=Disable Samsung HQM telemetry on the SM-N9860
+version=v1
+versionCode=1
+author=XqFeng
+description=OneUI 9 (SM-S9280 base) ships /system/framework/hqm.jar, whose HqmManagerService pins one CPU core in a kernel-side busy loop on this device because the matching hqm transport is absent: the vendor HAL hqmserv (vendor.samsung.hardware.hqm@1.0) is oneshot+disabled in its rc and nothing starts it, and the kernel is built without CONFIG_SEC_HQM_DEVICE, so neither /sys/class/hqm/hqm_event nor /dev/hqm* exists. services.jar tolerates the jar being missing ("hqm.jar not found"), so the jar and its fsv_meta are dropped here. HQM is Samsung hardware/telemetry reporting only; removing it costs no user-facing feature.
