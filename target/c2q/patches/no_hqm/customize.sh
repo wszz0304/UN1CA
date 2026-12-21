@@ -13,7 +13,7 @@ SKIPUNZIP=1
 # 去掉不影响任何用户功能。
 LOG "- Removing Samsung HQM telemetry (hqm.jar) from system/framework"
 
-for _F in system/framework/hqm.jar system/framework/hqm.jar.fsv_meta; do
+for _F in system/system/framework/hqm.jar system/system/framework/hqm.jar.fsv_meta; do
     if [ -e "$WORK_DIR/$_F" ]; then
         rm -f "$WORK_DIR/$_F" || return 1
         LOG "- HQM: removed $_F"

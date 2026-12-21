@@ -1,0 +1,6 @@
+id=honeyboard_full
+name=Full HoneyBoard (Sogou Chinese engine)
+version=1.0
+versionCode=1
+author=XqFeng
+description=Restore the Sogou-enabled HoneyBoard.apk so Simplified Chinese input stops crashing
