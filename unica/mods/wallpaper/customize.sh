@@ -60,7 +60,7 @@ ENCODE_MP4()
     CMD+=" -preset veryslow -tune zerolatency"
     CMD+=" -movflags use_metadata_tags -map_metadata 0"
     CMD+=" -vf \"fps=60,scale=$RES,setsar=1:1\""
-    CMD+=" -video_track_timescale 360000 -movie_timescale 90000"
+    CMD+=" -video_track_timescale 360000"
     CMD+=" \"$FILE_PATH/temp.mp4\""
 
     EVAL "$CMD" || return 1

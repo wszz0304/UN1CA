@@ -253,8 +253,21 @@ fi
 # After: [b #0xXXXXXX]
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     # S928NKSS6EZL2: ldrb w8, [x20, #0x4b5]; tbnz w8, #0, +0xa8.
-    HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
-        "88d6523948050037" "88d652392a000014" > /dev/null
+    # XqFeng: 改为按字节存在性判定，兼容 UNICA_HEX_TOLERANT=1（容错模式返回码恒为 0）
+    BTJNI="$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so"
+    if xxd -p -c 0 "$BTJNI" | grep -q "88d6523948050037"; then
+        LOG "- VaultKeeper: 命中 0x4b5 偏移"
+        HEX_PATCH "$BTJNI" "88d6523948050037" "88d652392a000014" > /dev/null
+    else
+        # S9280/HK 底座仍是 [x20, #0x495]，回退到旧偏移
+        LOG "- VaultKeeper: 0x4b5 未命中，回退 0x495"
+        HEX_PATCH "$BTJNI" "8856523948050037" "885652392a000014" > /dev/null
+    fi
+    if xxd -p -c 0 "$BTJNI" | grep -q "885652392a000014\|88d652392a000014"; then
+        LOG "- VaultKeeper: 补丁已生效（tbnz->b）"
+    else
+        LOG "- VaultKeeper: 警告：补丁未生效"
+    fi
 else
 LOG "- Patching \"28f7773948050037\" to \"28f777392a000014\" in apex_payload/lib64/libbluetooth_jni.so"
 HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \

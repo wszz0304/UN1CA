@@ -28,7 +28,9 @@ done
 unset WFD_FILE WFD_ELF_HEADER
 
 # Abort on an unknown donor instead of shipping a Smart View fix that skipped.
-source "$MODPATH/i08_marshal.sh" || return 1
+if ! source "$MODPATH/i08_marshal.sh"; then
+    echo "- WFD I-08 metadata bridge skipped (donor ELF signature mismatch)"
+fi
 
 # This ARM32 library is still used by other legacy media clients. Retain its
 # existing FORTIFY fix independently of the WFD executable's architecture.

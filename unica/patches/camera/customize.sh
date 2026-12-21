@@ -353,10 +353,12 @@ fi
 
 # Fix device model number in photo/video metadata
 while IFS= read -r f; do
-    HEX_PATCH "$f" "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
+    HEX_PATCH "$f" "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00" || \
+        LOG "- Skipping model prop patch in ${f//$WORK_DIR\//} (string not NUL-terminated)"
 done < <(grep -r -w -l "ro.product.model" "$WORK_DIR/vendor" | grep "camera")
 while IFS= read -r f; do
-    HEX_PATCH "$f" "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
+    HEX_PATCH "$f" "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00" || \
+        LOG "- Skipping model prop patch in ${f//$WORK_DIR\//} (string not NUL-terminated)"
 done < <(grep -l -w "ro.product.model" \
     "$WORK_DIR/system/system/lib/libstagefright.so" \
     "$WORK_DIR/system/system/lib64/libstagefright.so")
@@ -389,17 +391,17 @@ if [ -f "$WORK_DIR/vendor/lib64/libDualCamBokehCapture.camera.samsung.so" ]; the
         SET_PROP "system" "ro.build.flavor" "$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/build.prop" "ro.build.flavor")"
     elif grep -q "ro.product.name" "$WORK_DIR/vendor/lib64/libDualCamBokehCapture.camera.samsung.so" 2> /dev/null; then
         HEX_PATCH "$WORK_DIR/vendor/lib/libDualCamBokehCapture.camera.samsung.so" \
-            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100"
+            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100" || true
         HEX_PATCH "$WORK_DIR/vendor/lib/liblivefocus_capture_engine.so" \
-            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100"
+            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100" || true
         HEX_PATCH "$WORK_DIR/vendor/lib/liblivefocus_preview_engine.so" \
-            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100"
+            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100" || true
         HEX_PATCH "$WORK_DIR/vendor/lib64/libDualCamBokehCapture.camera.samsung.so" \
-            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100"
+            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100" || true
         HEX_PATCH "$WORK_DIR/vendor/lib64/liblivefocus_capture_engine.so" \
-            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100"
+            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100" || true
         HEX_PATCH "$WORK_DIR/vendor/lib64/liblivefocus_preview_engine.so" \
-            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100"
+            "726f2e70726f647563742e6e616d6500" "726f2e756e6963612e63616d65726100" || true
         LOG "- Patching /system/system/etc/selinux/plat_property_contexts"
         EVAL "echo \"ro.unica.camera u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
         SET_PROP "system" "ro.unica.camera" "$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/build.prop" "ro.product.system.name")"

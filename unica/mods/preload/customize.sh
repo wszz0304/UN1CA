@@ -4,7 +4,11 @@ APK_PATH="system/preload/BakaSU/com.resukisu.resukisu-mesa==/base.apk"
 
 LOG "- Adding BakaSU Manager v4.2.0-rc3 (35309) to preload apps"
 mkdir -p "$WORK_DIR/system/$(dirname "$APK_PATH")"
-DOWNLOAD_FILE "$BAKASU_MANAGER_APK" "$WORK_DIR/system/$APK_PATH" || return 1
+if [ -s "$SRC_DIR/cache/bakasu.apk" ]; then
+    cp -f "$SRC_DIR/cache/bakasu.apk" "$WORK_DIR/system/$APK_PATH" || return 1
+else
+    DOWNLOAD_FILE "$BAKASU_MANAGER_APK" "$WORK_DIR/system/$APK_PATH" || return 1
+fi
 
 # Samsung Internet Browser
 # https://play.google.com/store/apps/details?id=com.sec.android.app.sbrowser
