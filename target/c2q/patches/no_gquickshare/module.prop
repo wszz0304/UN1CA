@@ -1,0 +1,6 @@
+id=no_gquickshare
+name=Hide Google Quick Share
+version=1.0
+versionCode=1
+author=XqFeng
+description=Disable GMS Nearby Sharing (com.google.android.gms/.nearby.sharing.main.MainActivity) at every boot so the share sheet only shows Samsung Quick Share
