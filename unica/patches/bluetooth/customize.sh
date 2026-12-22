@@ -177,31 +177,33 @@ BLUETOOTH_APP_DIR="$(basename "$(dirname "$BLUETOOTH_APK")")"
 DECODE_APK_IN_APEX "$TMP_DIR/unknown/apex_payload/app/$BLUETOOTH_APP_DIR/Bluetooth.apk"
 BT_MANIFEST="$APKTOOL_DIR/system/app/$BLUETOOTH_APP_DIR/Bluetooth.apk/AndroidManifest.xml"
 if [ -f "$BT_MANIFEST" ]; then
-    if grep -q "com.android.bluetooth.opp.BluetoothOppLauncherActivity" "$BT_MANIFEST"; then
-        python3 - "$BT_MANIFEST" <<'PYBT'
+    python3 - "$BT_MANIFEST" <<'PYBT'
+import re
 import sys
-p = sys.argv[1]
-s = open(p, encoding="utf-8").read()
+
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
 cls = "com.android.bluetooth.opp.BluetoothOppLauncherActivity"
-i = s.find(cls)
-if i < 0:
+pattern = re.compile(r"<activity\s[^>]*?%s[^>]*?>" % re.escape(cls), re.S)
+
+m = pattern.search(text)
+if not m:
+    print("! Bluetooth OPP: activity 元素未找到")
     sys.exit(2)
-start = s.rfind("<activity", 0, i)
-end = s.find(">", i)
-if start < 0 or end < 0:
-    sys.exit(3)
-tag = s[start:end]
-if 'android:enabled="false"' in tag:
-    tag = tag.replace('android:enabled="false"', 'android:enabled="true"')
-elif "android:enabled" not in tag:
-    tag = tag.replace("<activity", '<activity android:enabled="true"', 1)
-s = s[:start] + tag + s[end:]
-open(p, "w", encoding="utf-8").write(s)
+
+elem = m.group(0)
+if 'android:enabled="false"' in elem:
+    new_elem = elem.replace('android:enabled="false"', 'android:enabled="true"')
+elif "android:enabled" not in elem:
+    new_elem = elem.replace("<activity", '<activity android:enabled="true"', 1)
+else:
+    print("- Bluetooth OPP: 已是 enabled，无需修改")
+    sys.exit(0)
+
+text = text[:m.start()] + new_elem + text[m.end():]
+open(path, "w", encoding="utf-8").write(text)
 print("- Bluetooth OPP: android:enabled -> true")
 PYBT
-    else
-        LOGW "! Bluetooth OPP: BluetoothOppLauncherActivity 未找到，跳过"
-    fi
 else
     LOGW "! Bluetooth OPP: 解码后的 AndroidManifest.xml 不存在，跳过"
 fi
