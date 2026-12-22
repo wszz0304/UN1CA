@@ -218,17 +218,13 @@ if perm in text:
     text = text.replace(perm, "")
     changes.append("receiver-perm-removed")
 
-# 3) 补回 BluetoothOppService 声明
-svc = "com.android.bluetooth.opp.BluetoothOppService"
-if 'android:name="%s"' % svc in text:
-    changes.append("service=present")
-else:
-    idx = text.rfind("</application>")
-    if idx < 0:
-        print("! Bluetooth OPP: </application> not found")
-        sys.exit(2)
-    text = text[:idx] + '    <service android:enabled="true" android:exported="true" android:name="%s" />\n' % svc + text[idx:]
-    changes.append("service=added")
+# 3) 不再补 <service> 节点
+# OneUI 9 把 BluetoothOppService 重构成 BluetoothOppService(AdapterService)，
+# 只能由 AdapterService 直接 new 出来。清单声明会导致 Class.newInstance 抛
+# InstantiationException: has no zero argument constructor，整条蓝牙进程崩溃
+# （分享面板选完设备“一闪而过”就是这么来的）。
+# 开关改为 __props 补丁里的 sysprop bluetooth.profile.opp.enabled=true。
+changes.append("service=skip(ctor-arg)")
 
 open(path, "w", encoding="utf-8").write(text)
 print("- Bluetooth OPP: " + ", ".join(changes))
