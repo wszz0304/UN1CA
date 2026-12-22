@@ -172,12 +172,14 @@ EXTRACT_PAYLOAD
 BLUETOOTH_APK="$(find "$TMP_DIR/unknown/apex_payload/app" -type f -name Bluetooth.apk -print -quit)"
 BLUETOOTH_APP_DIR="$(basename "$(dirname "$BLUETOOTH_APK")")"
 
-# XqFeng: OneUI 9 的 Bluetooth.apk 清单把蓝牙 OPP 分享整条链路在清单里摘掉了：
-#   1) BluetoothOppLauncherActivity 被写成 android:enabled="false"，分享面板里没有“蓝牙”；
-#   2) BluetoothOppService 完全没有声明（类还在 dex 里），选完设备后 AMS 报
-#      "Unable to start service Intent { cmp=com.android.bluetooth/.opp.BluetoothOppService }: not found"，
-#      于是选完已配对设备就没了后续。
-# 这里在 APEX 重建前把入口打开、把服务节点补回去。
+# XqFeng: OneUI 9 的 Bluetooth.apk 清单把蓝牙 OPP（分享面板里的“蓝牙”）整条链路都关了：
+#   - com.android.bluetooth.opp.* 下的 provider / receiver / 全部 activity 都是 android:enabled="false"；
+#   - BluetoothOppService 连 <service> 节点都没有（类仍在 dex 里）。
+# 结果：分享面板能出现“蓝牙”，设备选择器也能选，但选完就没了后续——
+#   DevicePickerFragment 把结果投给被禁用的 BluetoothOppReceiver，
+#   加上服务不存在（am startservice 报 not found），传输链路整条断掉。
+# 这里在 APEX 重建前把 OPP 组件全部打开、补回服务声明，并去掉接收器上三星加的
+# com.sec.android.settings.permission.SOFT_RESET 发送方限制（AOSP 原生没有这个权限）。
 DECODE_APK_IN_APEX "$TMP_DIR/unknown/apex_payload/app/$BLUETOOTH_APP_DIR/Bluetooth.apk"
 BT_MANIFEST="$APKTOOL_DIR/system/app/$BLUETOOTH_APP_DIR/Bluetooth.apk/AndroidManifest.xml"
 if [ -f "$BT_MANIFEST" ]; then
@@ -187,35 +189,49 @@ import sys
 
 path = sys.argv[1]
 text = open(path, encoding="utf-8").read()
-changed = []
+changes = []
 
-# 1) 打开 OPP 分享入口
-cls = "com.android.bluetooth.opp.BluetoothOppLauncherActivity"
-pattern = re.compile(r"<activity\s[^>]*?%s[^>]*?>" % re.escape(cls), re.S)
-m = pattern.search(text)
-if not m:
-    print("! Bluetooth OPP: launcher activity 未找到")
-elif 'android:enabled="false"' in m.group(0):
-    text = text[:m.start()] + m.group(0).replace('android:enabled="false"', 'android:enabled="true"') + text[m.end():]
-    changed.append("launcher enabled=true")
-elif "android:enabled" not in m.group(0):
-    text = text[:m.start()] + m.group(0).replace("<activity", '<activity android:enabled="true"', 1) + text[m.end():]
-    changed.append("launcher enabled=true(inserted)")
+# 1) 所有 com.android.bluetooth.opp.* 组件置为 enabled
+comp_re = re.compile(
+    r"<(activity|activity-alias|receiver|provider|service)\s[^>]*?"
+    r'android:name="(com\.android\.bluetooth\.opp\.[^"]+)"[^>]*?>',
+    re.S)
 
-# 2) 补回 BluetoothOppService 声明
+
+def enable(m):
+    tag = m.group(0)
+    name = m.group(2).split(".")[-1]
+    if 'android:enabled="false"' in tag:
+        changes.append(name + "=on")
+        return tag.replace('android:enabled="false"', 'android:enabled="true"')
+    if "android:enabled" not in tag:
+        changes.append(name + "=on(new)")
+        return tag.replace("<" + m.group(1), "<" + m.group(1) + ' android:enabled="true"', 1)
+    return tag
+
+
+text = comp_re.sub(enable, text)
+
+# 2) 去掉 OPP 接收器上三星加的发送方权限（AOSP 原生无此限制，保留会让选择器投递失败）
+perm = ' android:permission="com.sec.android.settings.permission.SOFT_RESET"'
+if perm in text:
+    text = text.replace(perm, "")
+    changes.append("receiver-perm-removed")
+
+# 3) 补回 BluetoothOppService 声明
 svc = "com.android.bluetooth.opp.BluetoothOppService"
 if 'android:name="%s"' % svc in text:
-    changed.append("service already declared")
+    changes.append("service=present")
 else:
     idx = text.rfind("</application>")
     if idx < 0:
-        print("! Bluetooth OPP: </application> 未找到，无法补 service")
-    else:
-        text = text[:idx] + '    <service android:exported="true" android:name="%s" />\n' % svc + text[idx:]
-        changed.append("service declared")
+        print("! Bluetooth OPP: </application> not found")
+        sys.exit(2)
+    text = text[:idx] + '    <service android:enabled="true" android:exported="true" android:name="%s" />\n' % svc + text[idx:]
+    changes.append("service=added")
 
 open(path, "w", encoding="utf-8").write(text)
-print("- Bluetooth OPP: " + ", ".join(changed))
+print("- Bluetooth OPP: " + ", ".join(changes))
 PYBT
 else
     LOGW "! Bluetooth OPP: 解码后的 AndroidManifest.xml 不存在，跳过"
