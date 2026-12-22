@@ -7,9 +7,12 @@ SKIPUNZIP=1
 LOG "- Removing Samsung Smart Suggestions"
 DELETE_FROM_WORK_DIR "system" "system/priv-app/SamsungSmartSuggestions" || return 1
 
-LOG "- Removing AR emoji chain (AREmoji/DressRoom/LiveEffectService/StickerFaceARAvatar/StickerCenter)"
+LOG "- Removing AR emoji chain (AREmoji/LiveEffectService/StickerFaceARAvatar/StickerCenter)"
 DELETE_FROM_WORK_DIR "system" "system/priv-app/AREmoji"             || return 1
-DELETE_FROM_WORK_DIR "system" "system/priv-app/DressRoom"           || return 1
+# XqFeng 2026-12-22: DressRoom 必须保留 —— 它不只是 AR 表情，还是「壁纸和风格」
+# 唯一的 SET_AS_WALLPAPER 处理者；删掉后相册「设置为壁纸」会被 AODService 抢走，
+# 弹出 AOD 时钟样式编辑器（预览变成窄条图片），而不是壁纸裁剪界面。
+# DELETE_FROM_WORK_DIR "system" "system/priv-app/DressRoom"           || return 1
 DELETE_FROM_WORK_DIR "system" "system/priv-app/LiveEffectService"   || return 1
 DELETE_FROM_WORK_DIR "system" "system/priv-app/StickerFaceARAvatar" || return 1
 DELETE_FROM_WORK_DIR "system" "system/app/StickerCenter"            || return 1
