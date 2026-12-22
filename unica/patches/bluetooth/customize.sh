@@ -183,7 +183,8 @@ BLUETOOTH_APP_DIR="$(basename "$(dirname "$BLUETOOTH_APK")")"
 DECODE_APK_IN_APEX "$TMP_DIR/unknown/apex_payload/app/$BLUETOOTH_APP_DIR/Bluetooth.apk"
 BT_MANIFEST="$APKTOOL_DIR/system/app/$BLUETOOTH_APP_DIR/Bluetooth.apk/AndroidManifest.xml"
 if [ -f "$BT_MANIFEST" ]; then
-    python3 - "$BT_MANIFEST" <<'PYBT'
+    python3 - "$BT_MANIFEST" "$APKTOOL_DIR/system/app/$BLUETOOTH_APP_DIR/Bluetooth.apk/smali" <<'PYBT'
+import os
 import re
 import sys
 
@@ -228,6 +229,32 @@ changes.append("service=skip(ctor-arg)")
 
 open(path, "w", encoding="utf-8").write(text)
 print("- Bluetooth OPP: " + ", ".join(changes))
+
+# 4) 强制 OPP 走 RFCOMM（AOSP 标准通道）
+# OneUI 9 在 SDP 返回 GoepL2capPsm 且 Knox 授权时会走 OBEX over L2CAP。
+# 实测（华为对端，PSM 4131）：L2CAP connect 154ms / 62ms 均成功，之后 50 秒零回包，
+# 最终 MSG_CONNECT_TIMEOUT -> Response error code 144，分享记录停在 0 字节。
+# 跨厂商对端在该 PSM 上不应答 OBEX CONNECT，而 RFCOMM 是 OPP 的通用通道，
+# 因此在 SocketConnectThread.run() 的分发点直接跳 RFCOMM 分支。
+smali_root = sys.argv[2] if len(sys.argv) > 2 else ""
+smali = os.path.join(smali_root,
+                     "com", "android", "bluetooth", "opp",
+                     "BluetoothOppTransfer$SocketConnectThread.smali")
+head = ('    iget-boolean v5, p0, Lcom/android/bluetooth/opp/BluetoothOppTransfer'
+        '$SocketConnectThread;->mSdpInitiated:Z\n\n')
+if os.path.isfile(smali):
+    code = open(smali, encoding="utf-8").read()
+    if head + "    goto/16 :cond_6\n" in code:
+        print("- Bluetooth OPP: 强制 RFCOMM 已存在")
+    elif head + "    if-eqz v5, :cond_6\n" in code:
+        code = code.replace(head + "    if-eqz v5, :cond_6\n",
+                            head + "    goto/16 :cond_6\n", 1)
+        open(smali, "w", encoding="utf-8").write(code)
+        print("- Bluetooth OPP: 强制 RFCOMM（跳过 OBEX over L2CAP）")
+    else:
+        print("- Bluetooth OPP: ! 未找到 L2CAP 分发点，RFCOMM 补丁未应用")
+else:
+    print("- Bluetooth OPP: ! smali 目录不存在: " + smali)
 PYBT
 else
     LOGW "! Bluetooth OPP: 解码后的 AndroidManifest.xml 不存在，跳过"
