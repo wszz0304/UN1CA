@@ -233,6 +233,35 @@ else
     LOGW "! Bluetooth OPP: 解码后的 AndroidManifest.xml 不存在，跳过"
 fi
 
+# XqFeng: 强制 OPP 走 RFCOMM
+# OneUI 9 的 OPP 客户端优先用 SDP 里拿到的 GOEP L2CAP PSM 建链。实测对华为手机：
+# L2CAP PSM 0x1023 连接成功、本地 OBEX session 也建起来了，但对端零回包，
+# 50 秒后 MSG_CONNECT_TIMEOUT（share 状态 495）。AOSP 老路径 RFCOMM 的兼容性最好，
+# 这里把 SocketConnectThread 里的 L2CAP 分支短路掉，直接走 connectRfcommSocket()。
+BT_OPP_THREAD="$APKTOOL_DIR/system/app/$BLUETOOTH_APP_DIR/Bluetooth.apk/smali/com/android/bluetooth/opp/BluetoothOppTransfer\$SocketConnectThread.smali"
+if [ -f "$BT_OPP_THREAD" ]; then
+    python3 - "$BT_OPP_THREAD" <<'PYBT_RFCOMM'
+import sys
+
+p = sys.argv[1]
+t = open(p, encoding="utf-8").read()
+old = """    iget-boolean v5, p0, Lcom/android/bluetooth/opp/BluetoothOppTransfer$SocketConnectThread;->mSdpInitiated:Z
+
+    if-eqz v5, :cond_6"""
+new = """    # XqFeng: 强制走 RFCOMM（对端对 OBEX over L2CAP 零回包）
+    goto :cond_6"""
+if old in t:
+    open(p, "w", encoding="utf-8").write(t.replace(old, new, 1))
+    print("- Bluetooth OPP: 已强制 RFCOMM 建链")
+elif "goto :cond_6" in t:
+    print("- Bluetooth OPP: RFCOMM 强制已是生效状态")
+else:
+    print("! Bluetooth OPP: smali 分支未命中，保持原样")
+PYBT_RFCOMM
+else
+    LOGW "! Bluetooth OPP: SocketConnectThread.smali 不存在，跳过"
+fi
+
 # SEC_PRODUCT_FEATURE_BLUETOOTH_SUPPORT_A2DPSINK_PROFILE
 A2DP_SINK_PATCH="0001-Disable-SUPPORT_A2DPSINK_PROFILE-support.patch"
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
