@@ -172,6 +172,40 @@ EXTRACT_PAYLOAD
 BLUETOOTH_APK="$(find "$TMP_DIR/unknown/apex_payload/app" -type f -name Bluetooth.apk -print -quit)"
 BLUETOOTH_APP_DIR="$(basename "$(dirname "$BLUETOOTH_APK")")"
 
+# XqFeng: OneUI 9 的 Bluetooth.apk 清单把蓝牙 OPP 分享入口写成 android:enabled="false"，
+# 导致系统分享面板里没有“蓝牙”。这里在 APEX 重建前把它打开。
+DECODE_APK_IN_APEX "$TMP_DIR/unknown/apex_payload/app/$BLUETOOTH_APP_DIR/Bluetooth.apk"
+BT_MANIFEST="$APKTOOL_DIR/system/app/$BLUETOOTH_APP_DIR/Bluetooth.apk/AndroidManifest.xml"
+if [ -f "$BT_MANIFEST" ]; then
+    if grep -q "com.android.bluetooth.opp.BluetoothOppLauncherActivity" "$BT_MANIFEST"; then
+        python3 - "$BT_MANIFEST" <<'PYBT'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+cls = "com.android.bluetooth.opp.BluetoothOppLauncherActivity"
+i = s.find(cls)
+if i < 0:
+    sys.exit(2)
+start = s.rfind("<activity", 0, i)
+end = s.find(">", i)
+if start < 0 or end < 0:
+    sys.exit(3)
+tag = s[start:end]
+if 'android:enabled="false"' in tag:
+    tag = tag.replace('android:enabled="false"', 'android:enabled="true"')
+elif "android:enabled" not in tag:
+    tag = tag.replace("<activity", '<activity android:enabled="true"', 1)
+s = s[:start] + tag + s[end:]
+open(p, "w", encoding="utf-8").write(s)
+print("- Bluetooth OPP: android:enabled -> true")
+PYBT
+    else
+        LOGW "! Bluetooth OPP: BluetoothOppLauncherActivity 未找到，跳过"
+    fi
+else
+    LOGW "! Bluetooth OPP: 解码后的 AndroidManifest.xml 不存在，跳过"
+fi
+
 # SEC_PRODUCT_FEATURE_BLUETOOTH_SUPPORT_A2DPSINK_PROFILE
 A2DP_SINK_PATCH="0001-Disable-SUPPORT_A2DPSINK_PROFILE-support.patch"
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Added by XqFeng: hide Google Nearby Share (GMS) from the share sheet.
+     Samsung Quick Share (com.samsung.android.aware.service) is intentionally kept. -->
+<config>
+    <disabled-components>
+        <item package="com.google.android.gms" class="com.google.android.gms.nearby.sharing.main.MainActivity" />
+    </disabled-components>
+</config>
