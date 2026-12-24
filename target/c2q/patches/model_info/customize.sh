@@ -11,8 +11,13 @@ SKIPUNZIP=1
 # SM-S9280. Pin every model property to SM-N9860 so Settings > About phone and
 # `getprop ro.product.model` both report the Note20 Ultra.
 #
+# ro.product.device MUST be overridden too: the CHC /system/build.prop carries a
+# plain "ro.product.device=e3q" line, init loads it before vendor/odm, and a
+# previous "ro." value is never replaced, so ro.product.vendor.device=c2q and
+# ro.product.odm.device=c2q never win. Without this line the device reports
+# e3q, which also breaks the c2q assertion of every TWRP kernel/OTA zip.
+#
 # Deliberately NOT overridden, so the CHC identity stays intact:
-#   ro.product.device            -> c2q (already from odm/vendor)
 #   ro.product.name              -> c2qzhx (already from odm/vendor)
 #   ro.build.version.incremental -> S9280ZCU6EZK5
 #   ro.build.display.id          -> CP2A.260605.016.S9280ZCU6EZK5
@@ -25,4 +30,5 @@ LOG "- Exposing SM-N9860 as the product model (S9280/CHC build identity kept)"
 SET_PROP "system" "ro.product.model" "SM-N9860"
 SET_PROP "system" "ro.product.system.model" "SM-N9860"
 SET_PROP "product" "ro.product.product.model" "SM-N9860"
+SET_PROP "system" "ro.product.device" "c2q"
 SET_PROP "system" "ro.build.product" "c2q"
