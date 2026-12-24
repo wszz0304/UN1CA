@@ -43,6 +43,13 @@ else
     cp -a "$CARLIFE_TMP/apps/CarLifePlus_8.6.7.apk" "$WORK_DIR/system/$CARLIFE_PRELOAD_PATH" || return 1
 
     rm -rf "$CARLIFE_TMP"
-    unset CARLIFE_TMP CARLIFE_PRELOAD_PATH
+    # Register the CarLink package in the preload allowlist as well: the
+    # installer rejects preload apps that are not listed there.
+    CARLIFE_ALLOWED_XML="$WORK_DIR/system/system/etc/sysconfig/allowed-system-preload-apps.xml"
+    if [ -f "$CARLIFE_ALLOWED_XML" ] && ! grep -q "com.baidu.carlife.samsung" "$CARLIFE_ALLOWED_XML"; then
+        sed -i "s|</config>|\t<allowed-system-preload package=\"com.baidu.carlife.samsung\"/>\n</config>|" "$CARLIFE_ALLOWED_XML"
+    fi
+
+    unset CARLIFE_TMP CARLIFE_PRELOAD_PATH CARLIFE_ALLOWED_XML
 fi
 unset CARLIFE_ZIP
