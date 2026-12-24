@@ -1,0 +1,4 @@
+id=branding
+name=Branding
+author=XqFeng
+description=Stamp the build with the maintainer signature instead of the upstream OTA endpoint.
