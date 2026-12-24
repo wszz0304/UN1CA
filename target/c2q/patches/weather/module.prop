@@ -1,0 +1,6 @@
+id=weather
+name=Samsung Weather (from N9860 CHC A13 donor)
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Ships Samsung Weather (com.sec.android.daemonapp) taken from the SM-N9860 CHC Android 13 firmware, since neither S9280 CHC nor the TARGET N9860 TGY donor carries it.
