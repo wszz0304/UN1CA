@@ -26,6 +26,15 @@ SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Globa
     > /dev/null
 unset NAV_STEP_FILE NAV_STEP_METHOD SETUPWIZARD_ACTIVITY SETUPWIZARD_ACTIVITY_METHOD
 
+# Samsung ships SecSetupWizardActivity with exported="false". On this AOSP-derived
+# framework that keeps the activity out of the home-activity candidate list, so with
+# device_provisioned=0 the system starts Settings.FallbackHome instead, which only
+# waits for any real home and hands over to the launcher. First boot then skips the
+# wizard entirely and device_provisioned is flipped to 1. Exposing the activity lets
+# the system resolve it (priority 4 > launcher) and run the real provisioning flow.
+LOG "- Exposing SecSetupWizardActivity so first boot can enter the wizard"
+EVAL "sed -i '/android:name=\"com\\.sec\\.android\\.app\\.SecSetupWizard\\.SecSetupWizardActivity\"/ s/android:exported=\"false\"/android:exported=\"true\"/' \"$SETUPWIZARD_APK/AndroidManifest.xml\""
+
 LOG "- Disabling Recommended apps step"
 EVAL "sed -i \"/omcagent/d\" \"$APKTOOL_DIR/system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk/res/values/arrays.xml\""
 
