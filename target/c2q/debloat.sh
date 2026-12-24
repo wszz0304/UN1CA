@@ -36,9 +36,12 @@ system/etc/sysconfig/preinstalled-packages-com.sec.android.soagent.xml
 # state, package usage stats, QUERY_ALL_PACKAGES and INTERNET, and it registers receivers for
 # boot, SIM state, connectivity and signal info; the smali carries netstats, usagestats,
 # upload_ssid_switch and ofl_statistics.db. Nothing user facing depends on it.
-# Note: com.qualcomm.qti.services.systemhelper is deliberately kept. That one is the Qualcomm
-# Trusted UI service (ACCESS_SURFACE_FLINGER / DEVICE_POWER) backing libTrustedUI.so, i.e. the
-# secure display path used by fingerprint and payment, not telemetry.
+# Note: the similarly named com.qualcomm.qti.services.systemhelper is a different thing and is
+# not touched here. platform/sm8250/debloat.sh (line 73) already drops it upstream, and that has
+# been the case for every main-Cn build so far, with fingerprint enrolment/unlock and payment
+# verified working on the device. Its HAL stub vendor.qti.hardware.systemhelper@1.0.so stays in
+# vendor/system_ext, so nothing breaks at load time. Drop line 73 from platform/sm8250/debloat.sh
+# if that service ever needs to come back.
 SYSTEM_DEBLOAT+="
 system/priv-app/SystemHelper
 system/etc/permissions/privapp-permissions-com.mobiletools.systemhelper.xml
