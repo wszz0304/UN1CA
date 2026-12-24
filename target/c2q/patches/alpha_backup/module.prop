@@ -1,0 +1,6 @@
+id=alpha_backup
+name=Alpha Backup Pro preload
+version=1.0
+versionCode=1
+author=XqFeng
+description=Preloads the locally licensed Alpha Backup Pro apk into system/preload so it survives a data wipe and stays uninstallable.
