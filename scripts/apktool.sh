@@ -31,6 +31,12 @@ BUILD()
     mkdir -p "$OUTPUT_PATH/build/apk"
     cp -a "$OUTPUT_PATH/original/META-INF" "$OUTPUT_PATH/build/apk/META-INF"
 
+    # aapt2 refuses public.xml entries for inline-generated resources ("$name__N")
+    if [ -f "$OUTPUT_PATH/res/values/public.xml" ]; then
+        grep -v '<public [^>]*name="[$]' "$OUTPUT_PATH/res/values/public.xml" > "$OUTPUT_PATH/res/values/public.xml.tmp" || true
+        mv -f "$OUTPUT_PATH/res/values/public.xml.tmp" "$OUTPUT_PATH/res/values/public.xml"
+    fi
+
     # Build APK with --shorten-resource-paths (https://developer.android.com/tools/aapt2#optimize_options)
     EVAL "apktool -JXmx${HEAP_SIZE}m b -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" -srp \"$OUTPUT_PATH\"" || exit 1
 
