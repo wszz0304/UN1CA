@@ -1,0 +1,6 @@
+id=notes
+name=Samsung Notes preload
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Ships the Samsung Notes apk pulled from the device into system/preload so it stays uninstallable and updatable through the store.
