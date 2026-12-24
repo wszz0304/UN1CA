@@ -72,65 +72,66 @@ if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "none" ]] && [[ "$SOURCE_SECU
             "smali/com/android/se/internal/UtilExtension.smali" "replace" \
             "<clinit>()V" \
             "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" \
-            "${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}"
+            "${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}" || \
+            LOG "- SecureElement COS name left untouched (donor string \"$SOURCE_SECURITY_CONFIG_ESE_COS_NAME\" not present)" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" ]]; then
         SMALI_PATCH "system" "system/app/SecureElement/SecureElement.apk" \
             "smali/com/android/se/internal/UtilExtension.smali" "replace" \
             "supportEse(Landroid/content/Context;)Z" \
             "eSE_COS: $SOURCE_SECURITY_CONFIG_ESE_COS_NAME" \
-            "eSE_COS: ${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}"
+            "eSE_COS: ${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "$TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" ]]; then
         SMALI_PATCH "system" "system/app/SecureElement/SecureElement.apk" \
             "smali/com/android/se/internal/UtilExtension.smali" "replace" \
             "supportEse(Landroid/content/Context;)Z" \
             "eSE_Vendor: $SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" \
-            "eSE_Vendor: ${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}"
+            "eSE_Vendor: ${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" ]]; then
         SMALI_PATCH "system" "system/app/SecureElement/SecureElement.apk" \
             "smali/com/android/se/internal/UtilExtension.smali" "replace" \
             "supportEseHal()Z" \
             ", eSE_COS: $SOURCE_SECURITY_CONFIG_ESE_COS_NAME" \
-            ", eSE_COS: ${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}"
+            ", eSE_COS: ${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "$TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
             "smali_classes6/com/android/server/SemService.smali" "replaceall" \
             "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" \
-            "${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}"
+            "${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
             "smali_classes6/com/android/server/SemService.smali" "replaceall" \
             "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" \
-            "${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}"
+            "${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "$TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
             "smali_classes6/com/samsung/android/service/SemService/SemServiceManager.smali" "replaceall" \
             "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" \
-            "${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}"
+            "${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
             "smali_classes6/com/samsung/android/service/SemService/SemServiceManager.smali" "replaceall" \
             "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" \
-            "${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}"
+            "${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" ]]; then
         SMALI_PATCH "system" "system/framework/services.jar" \
             "smali/com/android/server/SystemConfig.smali" "replace" \
             "readAllPermissions()V" \
             "eSE_COS: $SOURCE_SECURITY_CONFIG_ESE_COS_NAME" \
-            "eSE_COS: ${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}"
+            "eSE_COS: ${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "$TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" ]]; then
         SMALI_PATCH "system" "system/framework/services.jar" \
             "smali_classes2/com/samsung/ucm/ucmservice/CredentialManagerService.smali" "replaceall" \
             "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" \
-            "${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}"
+            "${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}" || LOG "- eSE patch skipped (donor string mismatch)"
     fi
 else
     LOG_MISSING_PATCHES "SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" "TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" || true

@@ -1,0 +1,63 @@
+diff --git a/vendor/adb b/vendor/adb
+index 78f769e..a4f1e2a 160000
+--- a/vendor/adb
++++ b/vendor/adb
+@@ -1 +1 @@
+-Subproject commit 78f769e0904c21771cccf6e4e7b239b21800e189
++Subproject commit a4f1e2abe30b1cfe846b84fc7844b766442413d0
+diff --git a/vendor/boringssl b/vendor/boringssl
+index 40e035a..02602a2 160000
+--- a/vendor/boringssl
++++ b/vendor/boringssl
+@@ -1 +1 @@
+-Subproject commit 40e035a9e5d721b3b7c15c46259d782ffe7d9e96
++Subproject commit 02602a2d0de99922e5969066f538006d550eb665
+diff --git a/vendor/core b/vendor/core
+index e9d1fa3..f99aabc 160000
+--- a/vendor/core
++++ b/vendor/core
+@@ -1 +1 @@
+-Subproject commit e9d1fa3705d7fbd0ac1c942bc4c276161bfbfed1
++Subproject commit f99aabcc6b26957cd0f32374de1fe2b8356d5ce2
+diff --git a/vendor/e2fsprogs b/vendor/e2fsprogs
+index 3016036..efc54b1 160000
+--- a/vendor/e2fsprogs
++++ b/vendor/e2fsprogs
+@@ -1 +1 @@
+-Subproject commit 3016036da669bb54ea591e00cfd22a56e3b22a83
++Subproject commit efc54b11893102482aa08eeebac8a2283113f192
+diff --git a/vendor/extras b/vendor/extras
+index 3f52a5a..58d1802 160000
+--- a/vendor/extras
++++ b/vendor/extras
+@@ -1 +1 @@
+-Subproject commit 3f52a5ab49ba53bc463de658db1d112e001c0280
++Subproject commit 58d180234b3afa556053b482962b0dfcdf2b7308
+diff --git a/vendor/f2fs-tools b/vendor/f2fs-tools
+index e5aaa29..411dc21 160000
+--- a/vendor/f2fs-tools
++++ b/vendor/f2fs-tools
+@@ -1 +1 @@
+-Subproject commit e5aaa2909bcb04d0037f121e6514d0e2016f5338
++Subproject commit 411dc21394b6de620d3936ee41bd001ea12ccfaf
+diff --git a/vendor/libbase b/vendor/libbase
+index bdf0f4d..da0c424 160000
+--- a/vendor/libbase
++++ b/vendor/libbase
+@@ -1 +1 @@
+-Subproject commit bdf0f4db82fae78492c92a55d473aacc4e963e79
++Subproject commit da0c4245db2f9f1ac2cc66dc05ecb1ee8b26fc14
+diff --git a/vendor/libziparchive b/vendor/libziparchive
+index 94db64a..9f2ad10 160000
+--- a/vendor/libziparchive
++++ b/vendor/libziparchive
+@@ -1 +1 @@
+-Subproject commit 94db64a81930e4cc8bacca4010bf935f664c97e1
++Subproject commit 9f2ad10eff198ee17cdc27e03606cb19e51fe922
+diff --git a/vendor/logging b/vendor/logging
+index 58dac31..daac0a2 160000
+--- a/vendor/logging
++++ b/vendor/logging
+@@ -1 +1 @@
+-Subproject commit 58dac317ea08b8f275ebd01ce864acab2de30b93
++Subproject commit daac0a2d3fb8a3e83675ed266c5d706448a35b26

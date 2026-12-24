@@ -3,6 +3,12 @@
 # shellcheck disable=SC2034
 SKIPUNZIP=1
 
+# XqFeng: 港版 N9860 底座本身就是双槽 vendor，跳过这套韩版 vendor 的 SIM 移植。
+case "$TARGET_FIRMWARE" in
+    SM-N9860/*) LOG "- Target firmware already SM-N9860 (dual SIM); skipping N986N SIM port"; return 0 ;;
+esac
+
+
 # From MinsOS dcb710f81 (I-237): the second SIM on the SM-N9860 Note20 Ultra 5G (Hong Kong/China, dual SIM).
 # c2q runs the Korean single-SIM vendor (SM-N986N).
 #

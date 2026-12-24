@@ -1,0 +1,6 @@
+id=model_info
+name=Unify model info to c2q / SM-N9860
+version=1.0
+versionCode=1
+author=XqFeng
+description=Rewrite leftover donor-device props (e3q, SM-S908E, S9280ZHS6EZK1) so fingerprint, build number and product model all report c2q / SM-N9860

@@ -1,0 +1,6 @@
+id=no_gmessages
+name=Remove Google Messages
+version=1.0
+versionCode=1
+author=XqFeng
+description=Drop /product/priv-app/Messages so Samsung Messages is the only SMS app

@@ -1,0 +1,30 @@
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 5653a80..f521b9e 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -1,2 +1,11 @@
++pluginManagement {
++    repositories {
++        maven { url = uri("https://maven.aliyun.com/repository/public") }
++        maven { url = uri("https://maven.aliyun.com/repository/google") }
++        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
++        gradlePluginPortal()
++    }
++}
++
+ rootProject.name = "signapk"
+ include("signapk")
+diff --git a/signapk/build.gradle.kts b/signapk/build.gradle.kts
+index 4a24e8d..5648a04 100644
+--- a/signapk/build.gradle.kts
++++ b/signapk/build.gradle.kts
+@@ -4,6 +4,9 @@ plugins {
+ }
+ 
+ repositories {
++        maven { url = uri("https://maven.aliyun.com/repository/public") }
++        maven { url = uri("https://maven.aliyun.com/repository/google") }
++        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+     google()
+     mavenCentral()
+ }

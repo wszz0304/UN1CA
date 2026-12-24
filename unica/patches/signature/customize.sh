@@ -13,12 +13,13 @@ else
         "$MODPATH/services.jar/0001-Allow-custom-platform-signature.patch"
 fi
 
-CERT_SIGNATURE="$(sed "/CERTIFICATE/d" "$SRC_DIR/security/${CERT_PREFIX}_platform.x509.pem" | tr -d "\n" | base64 -d | xxd -p -c 0)"
-SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali_classes2/com/android/server/pm/InstallPackageHelper.smali" "replace" \
-    '<init>(Lcom/android/server/pm/PackageManagerService;Lcom/android/server/pm/AppDataHelper;Lcom/android/server/pm/RemovePackageHelper;Lcom/android/server/pm/DeletePackageHelper;Lcom/android/server/pm/BroadcastHelper;)V' \
-    'CONFIG_CUSTOM_PLATFORM_SIGNATURE' \
-    "$CERT_SIGNATURE" \
-    > /dev/null
+CERT_SIGNATURE="$(sed "/CERTIFICATE/d" "$SRC_DIR/security/${CERT_PREFIX}_platform.x509.pem" | tr -d "\n" | base64 -d | xxd -p -c 0 | tr -d "\n")"
+# XqFeng: the generic SMALI_PATCH helper mangles very long values (writes bare hex lines).
+# Inject the certificate as one quoted const-string instead.
+DECODE_APK "system" "system/framework/services.jar" || return 1
+python3 "$MODPATH/apply_cert.py" \
+    "$APKTOOL_DIR/system/framework/services.jar/smali_classes2/com/android/server/pm/InstallPackageHelper.smali" \
+    "$CERT_SIGNATURE" || ABORT "Failed to inject custom platform signature"
+LOG "- Injected custom platform signature (${#CERT_SIGNATURE} hex chars)"
 
 unset CERT_PREFIX CERT_SIGNATURE
