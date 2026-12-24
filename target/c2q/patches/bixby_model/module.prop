@@ -1,0 +1,6 @@
+id=bixby_model
+name=Bixby device model spoof
+version=1.0
+versionCode=1
+author=XqFeng
+description=Reports SM-S9280 to Bixby and its Phoebus asset/TTS backends only. System-wide ro.product.model is untouched, so Settings and adb keep reporting SM-N9860.
