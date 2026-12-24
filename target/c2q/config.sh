@@ -8,6 +8,11 @@ TARGET_ASSERT_MODEL=("SM-N986N" "SM-N9860" "SCG06" "SC-53A" "SM-N986U1" "SM-N986
 TARGET_PLATFORM="sm8250"
 TARGET_FIRMWARE="SM-N9860/TGY/R5CN814671L"
 TARGET_EXTRA_FIRMWARES=()
+
+# XqFeng: this branch is maintained locally. The default OTA endpoint points at
+# the upstream author's manifest, which would offer his builds for c2q, so keep
+# the updater off until a manifest is published under our own account.
+ROM_OTA_ENABLED="false"
 TARGET_PLATFORM_SDK_VERSION=33
 TARGET_PRODUCT_SHIPPING_API_LEVEL="29"
 TARGET_BOARD_API_LEVEL="30"
