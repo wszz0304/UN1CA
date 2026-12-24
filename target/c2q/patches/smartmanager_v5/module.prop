@@ -1,0 +1,6 @@
+id=smartmanager_v5
+name=SmartManager_v5 (TGY) for the Device security entry
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Restores the "Security and privacy -> Device security" (安全管理) entry under the TGY sales code by shipping the TGY Smart Manager from the TARGET firmware.
