@@ -14,6 +14,11 @@ if [ -s "$SRC_DIR/cache/bakasu.apk" ] && \
 else
     LOG "- Downloading BakaSU Manager ($BAKASU_TAG)"
     DOWNLOAD_FILE "$BAKASU_MANAGER_APK" "$WORK_DIR/system/$APK_PATH" || return 1
+    # XqFeng: the cache directory may not exist (fresh clone, cleaned work
+    # tree), and an unguarded redirect aborts the whole build. Create it and
+    # keep the download around so the next build skips the network.
+    mkdir -p "$SRC_DIR/cache"
+    cp -f "$WORK_DIR/system/$APK_PATH" "$SRC_DIR/cache/bakasu.apk" 2>/dev/null
     printf '%s\n' "$BAKASU_TAG" > "$SRC_DIR/cache/bakasu.tag"
 fi
 
