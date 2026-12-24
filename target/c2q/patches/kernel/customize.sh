@@ -32,6 +32,26 @@ for IMG in out/kernel out/dtb dtbo.img; do
     fi
 done
 
+# XqFeng: the prebuilt Image carries "4.19.331-notkernel-GoRhanHee" as its UTS_RELEASE,
+# which is exactly what Settings > About phone > Kernel version shows on a running device.
+# Rewrite the author part in place, keeping the byte length (NUL padded) so no offset moves.
+python3 - "$KERNEL_TMP/out/kernel" <<'PY' || return 1
+import sys
+
+path = sys.argv[1]
+old = b"GoRhanHee"
+new = b"XqFeng"
+with open(path, "r+b") as f:
+    data = f.read()
+    hits = data.count(old)
+    if not hits:
+        print("  ! kernel localversion has no author tag, left untouched")
+        sys.exit(0)
+    f.seek(0)
+    f.write(data.replace(old, new + b"\x00" * (len(old) - len(new))))
+print("  - kernel localversion author rewritten in %d place(s)" % hits)
+PY
+
 LOG "- Repacking boot.img"
 printf -v KERNEL_COMMAND '%q ' mkbootimg "${KERNEL_ARGS[@]}" -o "$KERNEL_TMP/new-boot.img"
 EVAL "$KERNEL_COMMAND" || return 1
