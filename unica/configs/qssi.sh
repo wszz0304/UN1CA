@@ -4,7 +4,12 @@
 # UN1CA configuration file for Snapdragon devices (qssi)
 
 # Galaxy S24 Ultra (Snapdragon) (One UI 9)
-SOURCE_FIRMWARE="SM-S9280/TGY/353956351058884"
+# XqFeng 2026-12-24: the main-Cn line sources from the China firmware S9280ZCU6EZK5 (CHC).
+# Source firmware only provides /system, /product and /system_ext; /vendor, /odm and the
+# dlkm partitions still come from TARGET (N9860 Hong Kong). vendor/etc/floating_feature.xml
+# is byte-identical between the TGY and CHC donors, so the SOURCE_* SEC block below is
+# unchanged; note the CHC donor ships no Google apps (no Phonesky, ThemeStore, SmartManager_v5).
+SOURCE_FIRMWARE="SM-S9280/CHC/353956351058884"
 SOURCE_EXTRA_FIRMWARES=()
 SOURCE_PLATFORM_SDK_VERSION=37
 SOURCE_PRODUCT_SHIPPING_API_LEVEL=34
