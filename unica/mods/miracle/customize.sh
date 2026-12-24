@@ -82,8 +82,16 @@ SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_MSCH_SUPPORT_NLSEARCH" "TRUE"
 DECODE_APK "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk"
 
 # Keep the Game Booster app paired with the donor's framework.
-ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" \
-    "system/priv-app/GameTools_Dream/GameTools_Dream.apk" 0 0 644 "u:object_r:system_file:s0"
+# XqFeng: the CHC donor does not preload Game Booster, so only copy it when the
+# source firmware actually ships it instead of aborting the build.
+MIRACLE_SOURCE_PATH="$(cut -d "/" -f 1 -s <<< "$SOURCE_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$SOURCE_FIRMWARE")"
+if [ -f "$FW_DIR/$MIRACLE_SOURCE_PATH/system/system/priv-app/GameTools_Dream/GameTools_Dream.apk" ]; then
+    ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" \
+        "system/priv-app/GameTools_Dream/GameTools_Dream.apk" 0 0 644 "u:object_r:system_file:s0"
+else
+    LOG "- Source firmware has no Game Booster app, skipping"
+fi
+unset MIRACLE_SOURCE_PATH
 
 LOG_STEP_IN "- Adding Galaxy S26 CPU Pet Detector models"
 if [ -d "$WORK_DIR/vendor/etc/petdetector/studio_pd" ]; then
