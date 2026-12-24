@@ -15,6 +15,15 @@ on:
           - z3q
           - c1q
           - c2q
+          - beyond0lte
+          - beyond1lte
+          - beyond2lte
+          - beyondx
+      gofile:
+        description: Upload the ROM to GoFile
+        required: false
+        default: true
+        type: boolean
       publish:
         description: Upload the ROM to SourceForge (un1ca/files/sm8250)
         required: false
@@ -26,7 +35,8 @@ on:
       - 'seventeen'
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A push must not cancel a ROM build started by hand
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -110,6 +120,7 @@ jobs:
             security
             ota
             unica
+            platform/exynos9820
             platform/sm8250
             target/${{ matrix.target }}
 
@@ -176,8 +187,8 @@ jobs:
           firmware: ${{ env.SOURCE_FIRMWARE }}
 
 
-      - name: Restore or download x1q target firmware
-        if: matrix.target == 'x1q'
+      - name: Restore or download target firmware
+        if: matrix.target == 'x1q' || matrix.target == 'beyond2lte'
         uses: ./.github/actions/firmware
         with:
           firmware: ${{ env.TARGET_FIRMWARE }}
@@ -207,8 +218,11 @@ jobs:
       - name: Build ROM
         run: ./scripts/make_rom.sh --flashable-only
 
+      # Also after a failed build. SpriteWallpaper is only decoded once every wallpaper is converted.
       - name: Save converted wallpapers
-        if: steps.wallpapers.outputs.cache-hit != 'true'
+        if: >-
+          !cancelled() && steps.wallpapers.outputs.cache-hit != 'true' &&
+          hashFiles('out/target/*/apktool/system/priv-app/SpriteWallpaper/SpriteWallpaper.apk/apktool.yml') != ''
         uses: actions/cache/save@v5
         with:
           path: ${{ env.WALLPAPER_CACHE_DIR }}
@@ -227,6 +241,7 @@ jobs:
       # mirror being down must not skip the other (y2q, run 46274975268: GoFile answered with a
       # non-JSON error and the SourceForge upload never ran).
       - name: Upload to GoFile
+        if: inputs.gofile
         continue-on-error: true
         run: |
           ZIP_FILE=$(find out -maxdepth 1 -type f -name "*.zip" | head -n 1)
@@ -288,5 +303,7 @@ jobs:
           path: |
             ${{ env.OUT_DIR }}/config.sh
             ${{ env.APKTOOL_DIR }}/system/framework
+            ${{ env.APKTOOL_DIR }}/system/priv-app/SecSettings/SecSettings.apk/smali*
+            ${{ env.APKTOOL_DIR }}/system_ext/priv-app/SystemUI/SystemUI.apk/smali*
           if-no-files-found: ignore
           retention-days: 3

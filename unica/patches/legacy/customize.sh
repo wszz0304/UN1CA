@@ -159,6 +159,20 @@ fi
 if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
     if [ ! -f "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.biometrics.face@3.0-service" ]; then
         PATCHED=true
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+            # V3_0 extends V2_0 and calls its methods with the 2.0 interface token, so it only needs
+            # to be connected to the 2.0 HAL and to register its callback with the 2.0 method.
+            SMALI_PATCH "system" "system/framework/services.jar" \
+                "smali_classes2/vendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFace.smali" "replace" \
+                'getService()Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFace;' \
+                'vendor.samsung.hardware.biometrics.face@3.0::ISehBiometricsFace' \
+                'vendor.samsung.hardware.biometrics.face@2.0::ISehBiometricsFace'
+            SMALI_PATCH "system" "system/framework/services.jar" \
+                "smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali" "replace" \
+                'semSetSehCallback()J' \
+                'sget-boolean v2, Lcom/android/server/biometrics/SemBiometricFeature;->FEATURE_JDM_HAL:Z' \
+                'const/4 v2, 0x1'
+        else
         APPLY_PATCH "system" "system/framework/services.jar" \
             "$MODPATH/face/services.jar/0001-Fallback-to-Face-HIDL-2.0.patch"
         SMALI_PATCH "system" "system/framework/services.jar" \
@@ -183,6 +197,7 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
             "smali_classes2/vendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback\$Proxy.smali" "remove"
         SMALI_PATCH "system" "system/framework/services.jar" \
             "smali_classes2/vendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback.smali" "remove"
+        fi
     fi
 fi
 
@@ -192,16 +207,21 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     if [ -f "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" ] && \
             ! xxd -p -c 4 "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" | grep -q "1853$"; then
         PATCHED=true
+        LIGHTS_PATCH="0001-Backport-legacy-SehLights-HAL-code.patch"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+            LIGHTS_PATCH="0002-Backport-legacy-SehLights-HAL-oneui9.patch"
+        fi
         if [[ "$TARGET_PLATFORM" != "sm8250" ]]; then
         APPLY_PATCH "system" "system/framework/services.jar" \
-            "$MODPATH/lights/services.jar/0001-Backport-legacy-SehLights-HAL-code.patch"
+            "$MODPATH/lights/services.jar/$LIGHTS_PATCH"
         fi
     fi
 fi
 
 # Ensure config_num_physical_slots is configured (pre-API 36)
 # https://android.googlesource.com/platform/frameworks/opt/telephony/+/42e37234cee15c9f3fcfac0532110abfc8843b99%5E%21/#F0
-if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
+# One UI 9 already does this.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ] && [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
     if [ ! "$(GET_PROP "ro.telephony.sim_slots.count")" ] && \
             ! grep -q "ro.telephony.sim_slots.count" "$WORK_DIR/vendor/bin/secril_config_svc" && \
             ! grep -q -r "config_num_physical_slots" "$WORK_DIR/vendor/overlay"; then
@@ -346,7 +366,13 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
         PATCHED=true
         # [b.eq #0xXXXXXX] -> [nop]
         # - android::net::MobileBBController::hotspotOn(const std::string)
-        HEX_PATCH "$WORK_DIR/system/system/bin/netd" "1f01096be0010054" "1f01096b1f2003d5"
+        if xxd -p -c 0 "$WORK_DIR/system/system/bin/netd" | grep -q "1f010a6bc8fdff90087510916111899a"; then
+            # S921N/S926N EZL2 selects the eBPF programs with csel instead: [cmp w8, w10] -> [cmp wzr, w10]
+            HEX_PATCH "$WORK_DIR/system/system/bin/netd" \
+                "1f010a6bc8fdff90087510916111899a" "ff030a6bc8fdff90087510916111899a"
+        else
+            HEX_PATCH "$WORK_DIR/system/system/bin/netd" "1f01096be0010054" "1f01096b1f2003d5"
+        fi
         # - android::net::MobileBBController::isMBBPathsPresent()
         HEX_PATCH "$WORK_DIR/system/system/bin/netd" "1f01096b20010054" "1f01096b1f2003d5"
     fi
@@ -528,9 +554,16 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
             ABORT "No known patch available for the supplied libstagefright.so"
         fi
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
-            # S928N EZJ1: do not reject HDR10+ HEVC in ACodec::setupVideoEncoder.
-            HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
-                "1f090071204700547a9a40f9" "1f0900711f2003d57a9a40f9"
+            # Do not reject HDR10+ HEVC in ACodec::setupVideoEncoder.
+            if xxd -p -c 0 "$WORK_DIR/system/system/lib64/libstagefright.so" | grep -q "1f090071e04600547a9a40f9"; then
+                # S921N/S926N EZL2
+                HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
+                    "1f090071e04600547a9a40f9" "1f0900711f2003d57a9a40f9"
+            else
+                # S928N EZJ1
+                HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
+                    "1f090071204700547a9a40f9" "1f0900711f2003d57a9a40f9"
+            fi
         elif xxd -p -c 0 "$WORK_DIR/system/system/lib64/libstagefright.so" | grep -q "70690594205100347a9a40f9"; then
             HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
                 "70690594205100347a9a40f9" "706905941f2003d57a9a40f9"
@@ -734,5 +767,5 @@ if [ -d "$TMP_DIR" ]; then
     EVAL "rm -rf \"$TMP_DIR\""
 fi
 
-unset PATCHED TARGET_FIRMWARE_PATH
+unset PATCHED TARGET_FIRMWARE_PATH LIGHTS_PATCH
 unset -f BACKPORT_SF_PROPS EXTRACT_KERNEL_IMAGE EXTRACT_KERNEL_MODULES

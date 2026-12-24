@@ -82,5 +82,11 @@
     "module": "Galaxy Note20 TGY (dual SIM)",
     "device": "n9810tgy",
     "firmware": "SM-N9810/TGY/356565110678101"
+  },
+  {
+    "module": "Galaxy A26 (S10 Polarr SDK)",
+    "device": "a26xxx",
+    "firmware": "SM-A266B/EUX/350439761193107",
+    "group": "exynos9820"
   }
 ]
