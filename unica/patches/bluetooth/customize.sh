@@ -167,6 +167,27 @@ if [ -d "$TMP_DIR" ]; then
     rm -rf "$TMP_DIR"
 fi
 
+# XqFeng: The SM-S9280/CHC donor ships a crippled Bluetooth.apk. Its resources.arsc holds only
+# 4,563 entries against 17,887 in the TGY donor of the same build (8,053,631 vs 9,151,359 bytes
+# for the whole apk), which makes system_server's BluetoothSystemServer crash on resource lookup
+# every ~32 s. The stack then never leaves BLE_TURNING_ON, so none of the A2DP/OPP work below can
+# take effect. Fall back to the TGY apex, which is verified working on c2q, whenever the donor
+# apex is noticeably smaller than the TGY one. On a healthy donor the two sizes match and this
+# block does nothing.
+BT_APEX_CUR="$WORK_DIR/system/system/apex/com.android.bt.apex"
+BT_APEX_TGY="$FW_DIR/SM-S9280_TGY/system/system/apex/com.android.bt.apex"
+if [ -f "$BT_APEX_TGY" ] && [ -f "$BT_APEX_CUR" ]; then
+    BT_SIZE_CUR="$(stat -c%s "$BT_APEX_CUR")"
+    BT_SIZE_TGY="$(stat -c%s "$BT_APEX_TGY")"
+    if [ $((BT_SIZE_TGY - BT_SIZE_CUR)) -gt 524288 ]; then
+        LOG "\033[0;33m! Bluetooth: donor apex has a crippled resource table (${BT_SIZE_CUR} vs ${BT_SIZE_TGY} bytes), using TGY apex\033[0m"
+        cp -f "$BT_APEX_TGY" "$BT_APEX_CUR"
+    fi
+else
+    LOG "\033[0;33m! Bluetooth: TGY apex not available, keeping donor apex as is\033[0m"
+fi
+unset BT_APEX_CUR BT_APEX_TGY BT_SIZE_CUR BT_SIZE_TGY
+
 DECODE_APEX "$WORK_DIR/system/system/apex/com.android.bt.apex"
 EXTRACT_PAYLOAD
 BLUETOOTH_APK="$(find "$TMP_DIR/unknown/apex_payload/app" -type f -name Bluetooth.apk -print -quit)"
