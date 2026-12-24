@@ -1,0 +1,6 @@
+id=carlife
+name=CarLink and CarLife+ preload
+version=1.0
+versionCode=1
+author=XqFeng
+description=Install CarLink (com.samsung.android.carlink) as a privileged app and preload CarLife+ (com.baidu.carlife.samsung) from the local carlink module archive
