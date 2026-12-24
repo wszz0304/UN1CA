@@ -1,19 +1,22 @@
 # shellcheck shell=bash
 SKIPUNZIP=1
 
-# XqFeng 2026-12-22: 统一机型信息到 c2q / SM-N9860。
+# XqFeng 2026-12-24: keep the S9280/CHC build identity, only expose the real
+# device model name.
 #
-# 移植包里原样留着来源机的字段，关于手机/Play 商店/三星账号设备列表会露馅：
-#   ro.product.device            = e3q              (SM-S908E / S22 Ultra)
-#   ro.build.product             = e3q
-#   ro.product.product.model     = SM-S908E
-#   ro.build.version.incremental = S9280ZHS6EZK1    (SM-S9280 / S24 Ultra)
-#   ro.build.display.id          = CP2A.260605.016.S9280ZHS6EZK1
-# 连起来 ro.build.fingerprint = samsung/c2qzhx/e3q:17/CP2A.260605.016/S9280ZHS6EZK1:user/release-keys
-# 所以这里把 device / 增量版本号 / 产品型号统一成本机，fingerprint 由 init 自动派生。
-LOG "- Unifying model info to c2q / SM-N9860"
-SET_PROP "system" "ro.product.device" "c2q"
-SET_PROP "system" "ro.build.product" "c2q"
-SET_PROP "system" "ro.build.version.incremental" "N9860ZHS6EZK1"
-SET_PROP "system" "ro.build.display.id" "CP2A.260605.016.N9860ZHS6EZK1"
+# The ROM takes /system and /product from SM-S9280 (S24 Ultra, CHC) and keeps
+# /odm and /vendor from SM-N9860 (Note20 Ultra, TGY). odm/vendor already carry
+# ro.product.odm.device=c2q and ro.product.vendor.model=SM-N9860, but product's
+# build.prop ships ro.product.product.model=SM-S9280, so the merged
+# ro.product.model can resolve to SM-S9280 depending on the boot path. Pin it to
+# SM-N9860 so Settings > About phone and `getprop ro.product.model` both report
+# the Note20 Ultra.
+#
+# Deliberately NOT overridden anymore, so the CHC identity stays intact:
+#   ro.product.device            -> c2q (from odm)
+#   ro.build.product             -> qssi_64 (from product)
+#   ro.build.version.incremental -> S9280ZCU6EZK5
+#   ro.build.display.id          -> CP2A.260605.016.S9280ZCU6EZK5
+LOG "- Exposing SM-N9860 as the product model (S9280/CHC build identity kept)"
+SET_PROP "system" "ro.product.model" "SM-N9860"
 SET_PROP "product" "ro.product.product.model" "SM-N9860"
