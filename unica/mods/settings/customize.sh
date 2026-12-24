@@ -20,6 +20,15 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
 
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 
+# Launch the Samsung setup wizard on first boot instead of letting FallbackHome
+# hand over to the launcher. FallbackHome and SecSetupWizard share android.uid.system,
+# so the explicit start works even though the activity is not a resolvable HOME entry.
+SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+    "smali/com/android/settings/FallbackHome.smali" "replace" \
+    'maybeFinish()V' \
+    '.locals 4' \
+    '    .locals 4\n\n    # UN1CA: launch SecSetupWizard on first boot before falling back to home\n    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;\n\n    move-result-object v0\n\n    const-string v1, "device_provisioned"\n\n    const/4 v2, 0x0\n\n    invoke-static {v0, v1, v2}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I\n\n    move-result v0\n\n    if-nez v0, :cond_20\n\n    new-instance v0, Landroid/content/Intent;\n\n    const-string v1, "android.intent.action.MAIN"\n\n    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V\n\n    const-string v1, "com.sec.android.app.SecSetupWizard"\n\n    const-string v2, "com.sec.android.app.SecSetupWizard.SecSetupWizardActivity"\n\n    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;\n\n    invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V\n\n    return-void\n\n    :cond_20'
+
 # Disable stock OTA references
 if [ ! -f "$WORK_DIR/system/system/priv-app/ChoiDujour/ChoiDujour.apk" ]; then
     if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
