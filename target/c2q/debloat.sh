@@ -20,6 +20,13 @@ system/priv-app/SOAgent77
 system/priv-app/knoxanalyticsagent
 "
 
+# Samsung TTS voices: the CHC donor ships en_US, zh_CN, zh_TW and zh_HK packs.
+# The Cantonese (zh_HK) pack is the one to drop for a Simplified Chinese + English
+# setup; the remaining voices stay untouched.
+SYSTEM_DEBLOAT+="
+system/app/SamsungTTSVoice_zh_HK_f00
+"
+
 # Permission and preinstall declarations of the agents above. Leaving them in
 # place only produces "package not found" noise during boot.
 SYSTEM_DEBLOAT+="
