@@ -110,3 +110,43 @@ unset MINOR_MODE_LIST
 # system/priv-app/RubinVersion38
 # system/priv-app/SCPMAgent
 # "
+
+# Preload apps.
+#
+# unica/debloat.sh drops the whole system/preload tree ("PDP apps"), which is
+# correct for the donor stubs but also wipes everything the c2q patches have
+# just written there: Samsung Notes, Samsung Weather and CarLife+ all go through
+# preload and are copied into WORK_DIR during the device patch stage, i.e. before
+# this file is sourced. Confirmed on the 20261225 build: build_cn13.log printed
+# "- Adding Samsung Notes to preload apps" and "- Adding Samsung Weather to
+# preload apps", yet the finished image only carried BakaSU and SBrowser, the two
+# entries unica/mods/preload recreates after the debloat pass.
+#
+# Drop the blanket rule and delete the donor stubs one by one instead. Everything
+# we ship therefore survives, and unica/mods/preload still walks the directory
+# afterwards to stamp fs_config metadata and register the packages in
+# vpl_apks_count_list.txt.
+SYSTEM_DEBLOAT="$(grep -vx 'system/preload' <<< "$SYSTEM_DEBLOAT")"
+SYSTEM_DEBLOAT+="
+system/preload/CustomizedSogouIME
+system/preload/GoogleCalendarSyncAdapter
+system/preload/PhotoEditor_AIFull
+system/preload/SamsungMagnifier3
+system/preload/SamsungPayStub
+system/preload/SAssistant_downloadable
+system/preload/SearchWidgetAPP
+system/preload/SmartSwitchAgent
+system/preload/SmartSwitchStub
+system/preload/ThemeStore
+system/preload/VideoEditorLite_Dream_N
+system/preload/VideoTrimmer
+system/preload/VisionIntelligence3.7
+"
+
+# SamsungWeather needs a narrower rule: the donor keeps it in the flat
+# SamsungWeather/SamsungWeather.apk form while the weather patch adds the
+# <package>==/base.apk layout the current preload mechanism expects. Delete only
+# the donor apk so both do not fight over com.sec.android.daemonapp.
+SYSTEM_DEBLOAT+="
+system/preload/SamsungWeather/SamsungWeather.apk
+"
