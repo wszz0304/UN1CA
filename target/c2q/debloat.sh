@@ -60,6 +60,37 @@ for CHC_SYSHELPER_LIST in \
 done
 unset CHC_SYSHELPER_LIST
 
+# Minor mode (CHC only). MinorMode is the mainland-China "minor mode" service:
+# it enforces parental controls, password delegation and device suspend, and it
+# registers a Bixby punch-out activity. KidsHome_Installer is the stub that pulls
+# Samsung Kids Home. Neither has a TGY counterpart. Settings reaches them through
+# SettingsLib/MinorModeUtils, whose isMinormodeInstalled() hides the entry points
+# once the package is gone, so no Settings patch is needed.
+# Evidence: ROM-Work/c2q/124_国行遥测与解包_20261224 (apps_index.tsv,
+# system/priv-app/MinorMode and system/app/KidsHome_Installer).
+SYSTEM_DEBLOAT+="
+system/priv-app/MinorMode
+system/app/KidsHome_Installer
+system/etc/permissions/privapp-permissions-com.samsung.android.minormode.xml
+system/etc/permissions/signature-permissions-com.samsung.android.minormode.xml
+system/etc/permissions/signature-permissions-com.sec.android.app.kidshome.xml
+system/etc/sysconfig/minormode.xml
+"
+
+# The rest of the references sit in files shared with hundreds of other packages,
+# so drop only the single lines that mention the three minor-mode packages.
+for MINOR_MODE_LIST in \
+    "$WORK_DIR/system/system/etc/sysconfig/allowed-system-preload-apps.xml" \
+    "$WORK_DIR/system/system/etc/sysconfig/safe-mode-allow-list.xml" \
+    "$WORK_DIR/system/system/etc/sysconfig/samsungsmartsuggestions.xml" \
+    "$WORK_DIR/system/system/etc/deviceidle/reviewed_allowlist.xml" \
+    "$WORK_DIR/system/system/etc/irremovable_list.txt"; do
+    if [ -f "$MINOR_MODE_LIST" ]; then
+        sed -i '/com\.samsung\.android\.minormode/d; /com\.samsung\.android\.kidsinstaller/d; /com\.sec\.android\.app\.kidshome/d' "$MINOR_MODE_LIST"
+    fi
+done
+unset MINOR_MODE_LIST
+
 # Tier 2: keep disabled by default, uncomment if wanted.
 # - SmartManager_v6_DeviceSecurity_CN: Chinese device security scanner, backed
 #   by the Tencent engine (com.samsung.android.sm.devicesecurity.tcm).
