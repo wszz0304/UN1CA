@@ -1,0 +1,6 @@
+id=setupwizard_chn
+name=SetupWizard China step sequence
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Forces the China quick-start step sequence in SecSetupWizard so first boot shows language, Wi-Fi, date and time and account steps instead of the stripped 14-step list.
