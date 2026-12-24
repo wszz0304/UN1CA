@@ -19,3 +19,10 @@ security/unica_platform.pk8
 !.gitattributes
 !.gitignore
 !.gitmodules
+
+# 134 MB stock keyboard blob, keep it local only (GitHub rejects >100 MB)
+target/c2q/patches/honeyboard_full/**/*.apk
+target/c2q/patches/messages_app/**/*.apk
+
+# JetBrains IDEA 本地工程文件
+.idea/

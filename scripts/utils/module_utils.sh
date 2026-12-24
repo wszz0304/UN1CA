@@ -180,6 +180,10 @@ HEX_PATCH()
     TO="$(tr "[:upper:]" "[:lower:]" <<< "$TO")"
 
     if ! xxd -p -c 0 "$FILE" | grep -q "$FROM"; then
+        if [ "${UNICA_HEX_TOLERANT:-0}" = "1" ]; then
+            LOG "- Skipping hex patch, no \"$FROM\" match in ${FILE//$WORK_DIR/}"
+            return 0
+        fi
         LOGE "No \"$FROM\" match in ${FILE//$WORK_DIR/}"
         return 1
     fi

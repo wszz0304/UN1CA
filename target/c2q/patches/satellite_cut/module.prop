@@ -1,0 +1,6 @@
+id=satellite_cut
+name=Trim satellite (NTN) subsystem entry points
+version=1.0
+versionCode=1
+author=XqFeng
+description=Short-circuit SatelliteController register/unregister/notify entries so the half-initialized NTN subsystem stops spamming E logs on c2q (no NTN hardware, HK CSC has no satellite config)

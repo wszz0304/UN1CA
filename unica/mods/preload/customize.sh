@@ -4,7 +4,18 @@ APK_PATH="system/preload/BakaSU/com.resukisu.resukisu-mesa==/base.apk"
 
 LOG "- Adding BakaSU Manager v1.0.0 (35348) to preload apps"
 mkdir -p "$WORK_DIR/system/$(dirname "$APK_PATH")"
-DOWNLOAD_FILE "$BAKASU_MANAGER_APK" "$WORK_DIR/system/$APK_PATH" || return 1
+# XqFeng: 缓存必须带版本标记，否则旧 apk 会被无声无息打进去
+# （2026-12-22 实测：日志写 35348，实际打包的是 35309 的旧文件）
+BAKASU_TAG="ksu_35348"
+if [ -s "$SRC_DIR/cache/bakasu.apk" ] && \
+        [ "$(cat "$SRC_DIR/cache/bakasu.tag" 2>/dev/null)" = "$BAKASU_TAG" ]; then
+    LOG "- Using cached BakaSU Manager ($BAKASU_TAG)"
+    cp -f "$SRC_DIR/cache/bakasu.apk" "$WORK_DIR/system/$APK_PATH" || return 1
+else
+    LOG "- Downloading BakaSU Manager ($BAKASU_TAG)"
+    DOWNLOAD_FILE "$BAKASU_MANAGER_APK" "$WORK_DIR/system/$APK_PATH" || return 1
+    printf '%s\n' "$BAKASU_TAG" > "$SRC_DIR/cache/bakasu.tag"
+fi
 
 # Samsung Internet Browser
 # https://play.google.com/store/apps/details?id=com.sec.android.app.sbrowser
