@@ -29,6 +29,34 @@ system/etc/sysconfig/preinstalled-packages-com.sec.android.diagmonagent.xml
 system/etc/sysconfig/preinstalled-packages-com.sec.android.soagent.xml
 "
 
+# com.mobiletools.systemhelper: the preinstalled "system helper" of the CHC build. It bundles
+# the Baidu location SDK (liblocSDK8b.so / libindoor.so, loc.map.baidu.com and
+# ofloc.map.baidu.com endpoints) and reports to the China Unicom device-management endpoint
+# http://dm.wo.com.cn. The manifest asks for background location, precise and privileged phone
+# state, package usage stats, QUERY_ALL_PACKAGES and INTERNET, and it registers receivers for
+# boot, SIM state, connectivity and signal info; the smali carries netstats, usagestats,
+# upload_ssid_switch and ofl_statistics.db. Nothing user facing depends on it.
+# Note: com.qualcomm.qti.services.systemhelper is deliberately kept. That one is the Qualcomm
+# Trusted UI service (ACCESS_SURFACE_FLINGER / DEVICE_POWER) backing libTrustedUI.so, i.e. the
+# secure display path used by fingerprint and payment, not telemetry.
+SYSTEM_DEBLOAT+="
+system/priv-app/SystemHelper
+system/etc/permissions/privapp-permissions-com.mobiletools.systemhelper.xml
+system/etc/default-permissions/default-permissions-com.mobiletools.systemhelper.xml
+"
+
+# allowed-system-preload-apps.xml and irremovable_list.txt are shared with hundreds of other
+# packages, so remove only the single line each instead of dropping the whole file. This file is
+# sourced before the deletion pass, so the edits land before the package disappears.
+for CHC_SYSHELPER_LIST in \
+    "$WORK_DIR/system/system/etc/sysconfig/allowed-system-preload-apps.xml" \
+    "$WORK_DIR/system/system/etc/irremovable_list.txt"; do
+    if [ -f "$CHC_SYSHELPER_LIST" ]; then
+        sed -i '/com\.mobiletools\.systemhelper/d' "$CHC_SYSHELPER_LIST"
+    fi
+done
+unset CHC_SYSHELPER_LIST
+
 # Tier 2: keep disabled by default, uncomment if wanted.
 # - SmartManager_v6_DeviceSecurity_CN: Chinese device security scanner, backed
 #   by the Tencent engine (com.samsung.android.sm.devicesecurity.tcm).
