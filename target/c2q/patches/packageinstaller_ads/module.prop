@@ -1,0 +1,6 @@
+id=packageinstaller_ads
+name=Disable CHC package installer ads
+version=1.0
+versionCode=1
+author=XqFeng
+description=Remove the Pengtai "safe download" ad slot from PackageInstaller_CHN and hide the slot in the install-success layout
