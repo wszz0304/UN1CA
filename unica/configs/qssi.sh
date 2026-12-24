@@ -46,7 +46,10 @@ SOURCE_LCD_CONFIG_SEAMLESS_BRT="none"
 SOURCE_LCD_CONFIG_SEAMLESS_LUX="none"
 SOURCE_LCD_SUPPORT_MDNIE_HW=true
 SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR="NXP"
-SOURCE_SECURITY_CONFIG_ESE_COS_NAME="JCOP7.0U"
+# XqFeng: both the CHC and the TGY S9280 donors ship JCOP7.0T, not JCOP7.0U.
+# With the wrong string the eSE patch never matched anything and silently left
+# the donor COS name in framework.jar, services.jar and SecureElement.apk.
+SOURCE_SECURITY_CONFIG_ESE_COS_NAME="JCOP7.0T"
 SOURCE_SECURITY_SUPPORT_ESEK=false
 SOURCE_RIL_FEATURES="none"
 SOURCE_RIL_SIM_CONFIG_MULTISIM_TRAYCOUNT="2"
