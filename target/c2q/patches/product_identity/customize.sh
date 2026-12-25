@@ -8,20 +8,49 @@
 # device that does not exist (SM-S908E).
 
 SOURCE_SDK="$(GET_PROP "system" "ro.system.build.version.sdk")"
+[ -n "$SOURCE_SDK" ] || SOURCE_SDK="$(GET_PROP "system" "ro.build.version.sdk")"
 [ -n "$SOURCE_SDK" ] || SOURCE_SDK="$SOURCE_PLATFORM_SDK_VERSION"
 
 SOURCE_RELEASE="$(GET_PROP "system" "ro.system.build.version.release")"
-[ -n "$SOURCE_RELEASE" ] || SOURCE_RELEASE="$TARGET_PLATFORM_SDK_VERSION"
+[ -n "$SOURCE_RELEASE" ] || SOURCE_RELEASE="$(GET_PROP "system" "ro.build.version.release")"
+
+SOURCE_BUILD_ID="$(GET_PROP "system" "ro.system.build.id")"
+[ -n "$SOURCE_BUILD_ID" ] || SOURCE_BUILD_ID="$(GET_PROP "system" "ro.build.id")"
+
+SOURCE_INCREMENTAL="$(GET_PROP "system" "ro.system.build.version.incremental")"
+[ -n "$SOURCE_INCREMENTAL" ] || SOURCE_INCREMENTAL="$(GET_PROP "system" "ro.build.version.incremental")"
+
+SOURCE_BUILD_TYPE="$(GET_PROP "system" "ro.system.build.type")"
+[ -n "$SOURCE_BUILD_TYPE" ] || SOURCE_BUILD_TYPE="$(GET_PROP "system" "ro.build.type")"
+
+SOURCE_BUILD_TAGS="$(GET_PROP "system" "ro.system.build.tags")"
+[ -n "$SOURCE_BUILD_TAGS" ] || SOURCE_BUILD_TAGS="$(GET_PROP "system" "ro.build.tags")"
 
 OLD_SDK="$(GET_PROP "product" "ro.product.build.version.sdk")"
 OLD_RELEASE="$(GET_PROP "product" "ro.product.build.version.release")"
 
 LOG "- Aligning product build version: ${OLD_RELEASE:-?}/${OLD_SDK:-?} -> $SOURCE_RELEASE/$SOURCE_SDK"
 
-SET_PROP "product" "ro.product.build.version.release" "$SOURCE_RELEASE"
-SET_PROP "product" "ro.product.build.version.release_or_codename" "$SOURCE_RELEASE"
-SET_PROP "product" "ro.product.build.version.sdk" "$SOURCE_SDK"
-SET_PROP "product" "ro.product.build.version.sdk_full" "$SOURCE_SDK.0"
+if [ -n "$SOURCE_RELEASE" ]; then
+    SET_PROP "product" "ro.product.build.version.release" "$SOURCE_RELEASE"
+    SET_PROP "product" "ro.product.build.version.release_or_codename" "$SOURCE_RELEASE"
+fi
+if [ -n "$SOURCE_SDK" ]; then
+    SET_PROP "product" "ro.product.build.version.sdk" "$SOURCE_SDK"
+    SET_PROP "product" "ro.product.build.version.sdk_full" "$SOURCE_SDK.0"
+fi
+if [ -n "$SOURCE_BUILD_ID" ]; then
+    SET_PROP "product" "ro.product.build.id" "$SOURCE_BUILD_ID"
+fi
+if [ -n "$SOURCE_INCREMENTAL" ]; then
+    SET_PROP "product" "ro.product.build.version.incremental" "$SOURCE_INCREMENTAL"
+fi
+if [ -n "$SOURCE_BUILD_TYPE" ]; then
+    SET_PROP "product" "ro.product.build.type" "$SOURCE_BUILD_TYPE"
+fi
+if [ -n "$SOURCE_BUILD_TAGS" ]; then
+    SET_PROP "product" "ro.product.build.tags" "$SOURCE_BUILD_TAGS"
+fi
 
 # The product partition still carries the upstream SM8250 stock names (qssi /
 # y2qksx) while vendor and odm say c2q / c2qzcx. Prefer the vendor values: the
@@ -29,7 +58,9 @@ SET_PROP "product" "ro.product.build.version.sdk_full" "$SOURCE_SDK.0"
 # value and does not match what the primary build fingerprint reports.
 SOURCE_DEVICE="$(GET_PROP "vendor" "ro.product.vendor.device")"
 SOURCE_NAME="$(GET_PROP "vendor" "ro.product.vendor.name")"
+[ -n "$SOURCE_DEVICE" ] || SOURCE_DEVICE="$(GET_PROP "odm" "ro.product.odm.device")"
 [ -n "$SOURCE_DEVICE" ] || SOURCE_DEVICE="$(GET_PROP "system" "ro.product.system.device")"
+[ -n "$SOURCE_NAME" ] || SOURCE_NAME="$(GET_PROP "odm" "ro.product.odm.name")"
 [ -n "$SOURCE_NAME" ] || SOURCE_NAME="$(GET_PROP "system" "ro.product.system.name")"
 
 if [ -n "$SOURCE_DEVICE" ]; then
@@ -44,18 +75,16 @@ fi
 # samsung/c2qzcx/c2q:<release>/<system build id>/<system incremental>. Recompose
 # the product one the same way so every partition agrees on the device. The model
 # field itself stays owned by the model_info patch.
-SOURCE_BUILD_ID="$(GET_PROP "system" "ro.system.build.id")"
-SOURCE_INCREMENTAL="$(GET_PROP "system" "ro.system.build.version.incremental")"
-
 if [ -n "$SOURCE_BUILD_ID" ] && [ -n "$SOURCE_INCREMENTAL" ] && \
-        [ -n "$SOURCE_DEVICE" ] && [ -n "$SOURCE_NAME" ]; then
+        [ -n "$SOURCE_DEVICE" ] && [ -n "$SOURCE_NAME" ] && [ -n "$SOURCE_RELEASE" ]; then
     OLD_FINGERPRINT="$(GET_PROP "product" "ro.product.build.fingerprint")"
     NEW_FINGERPRINT="samsung/$SOURCE_NAME/$SOURCE_DEVICE:$SOURCE_RELEASE/$SOURCE_BUILD_ID/$SOURCE_INCREMENTAL:user/release-keys"
     LOG "- Aligning product fingerprint: ${OLD_FINGERPRINT:-?} -> $NEW_FINGERPRINT"
     SET_PROP "product" "ro.product.build.fingerprint" "$NEW_FINGERPRINT"
 else
-    LOGE "System build id/incremental missing, product fingerprint left untouched"
+    LOGE "System build id/incremental/device/name missing, product fingerprint left untouched"
 fi
 
-unset SOURCE_SDK SOURCE_RELEASE SOURCE_DEVICE SOURCE_NAME SOURCE_BUILD_ID \
-    SOURCE_INCREMENTAL OLD_SDK OLD_RELEASE OLD_FINGERPRINT NEW_FINGERPRINT
+unset SOURCE_SDK SOURCE_RELEASE SOURCE_BUILD_ID SOURCE_INCREMENTAL SOURCE_BUILD_TYPE \
+    SOURCE_BUILD_TAGS SOURCE_DEVICE SOURCE_NAME OLD_SDK OLD_RELEASE OLD_FINGERPRINT \
+    NEW_FINGERPRINT

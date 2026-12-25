@@ -40,7 +40,7 @@ if [ -s "$PRELOAD_APK_LIST" ]; then
         case "$i" in
             /system/preload/*)
                 if [ ! -f "$WORK_DIR/system$i" ]; then
-                    LOG "- Dropping stale preload entry \"${i//\//}\""
+                    LOG "- Dropping stale preload entry \"$i\""
                     continue
                 fi
                 ;;
