@@ -1,0 +1,6 @@
+id=searcle_cn
+name=Circle to Search via Bixby Touch
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Points the navigation bar long press at Samsung Bixby Touch (com.samsung.android.bixbytouch) instead of the Google app, which this ROM does not ship.
