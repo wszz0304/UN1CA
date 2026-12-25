@@ -1,8 +1,8 @@
-BAKASU_MANAGER_APK="https://github.com/GoRhanHee-World/android_samsung_kernel_sm8250/releases/download/ksu_35348/BakaSU_v1.0.0_35348-arm64-v8a-release.apk"
+BAKASU_MANAGER_APK="https://github.com/GoRhanHee-World/BakaSU-Manager/releases/download/v1.0.0_35350/BakaSU_v1.0.0_35350-arm64-v8a-release.apk"
 # https://github.com/tiann/KernelSU/issues/886
 APK_PATH="system/preload/BakaSU/com.resukisu.resukisu-mesa==/base.apk"
 
-LOG "- Adding BakaSU Manager v1.0.0 (35348) to preload apps"
+LOG "- Adding BakaSU Manager v1.0.0 (35350) to preload apps"
 mkdir -p "$WORK_DIR/system/$(dirname "$APK_PATH")"
 # XqFeng: 缓存必须带版本标记，否则旧 apk 会被无声无息打进去
 # （2026-12-22 实测：日志写 35348，实际打包的是 35309 的旧文件）
