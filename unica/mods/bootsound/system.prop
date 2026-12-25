@@ -1,2 +1,2 @@
-# Enable boot sound by default
-persist.sys.unica.bootsound=true
+# Keep the boot sound off by default
+persist.sys.unica.bootsound=false
