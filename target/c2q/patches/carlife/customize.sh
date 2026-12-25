@@ -14,7 +14,7 @@ SKIPUNZIP=1
 CARLIFE_ZIP="${CARLIFE_ZIP:-/media/psf/ROMWork/N9860/07_自编译模块/车联模块/carlink_carlife_v1.4.zip}"
 
 if [ ! -f "$CARLIFE_ZIP" ]; then
-    LOGE "CarLife archive not found: $CARLIFE_ZIP, skipping CarLink/CarLife+ preload"
+    ABORT "CarLife archive not found: $CARLIFE_ZIP. CarLife+ is part of the CN build, so a missing archive is a hard error instead of a silent skip"
 else
     CARLIFE_TMP="$(mktemp -d)"
     unzip -o -q "$CARLIFE_ZIP" \

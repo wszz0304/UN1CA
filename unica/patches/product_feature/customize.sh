@@ -22,6 +22,32 @@ LOG_MISSING_PATCHES()
         ABORT "${MESSAGE}. Aborting"
     fi
 }
+# XqFeng: a plain sed rewrite exits 0 even when the pattern is gone, so a donor
+# bump leaves the smali half patched without a word in the log. Route these edits
+# through SED_EDIT so a stale pattern shows up as an error instead.
+SED_EDIT()
+{
+    local FILE="$1"
+    local EXPR="$2"
+    local BEFORE AFTER
+
+    if [ ! -f "$FILE" ]; then
+        LOGE "File not found: $FILE"
+        return 0
+    fi
+
+    BEFORE="$(sha1sum "$FILE" | cut -d " " -f 1)"
+
+    # sed -i needs a different syntax on BSD and GNU, writing to a temporary
+    # file keeps the helper working on both the Mac tree and the Linux builder
+    sed "$EXPR" "$FILE" > "$FILE.sed_edit" || return 1
+    mv -f "$FILE.sed_edit" "$FILE" || return 1
+
+    AFTER="$(sha1sum "$FILE" | cut -d " " -f 1)"
+    if [ "$BEFORE" == "$AFTER" ]; then
+        LOGE "sed changed nothing in $FILE, the pattern is stale"
+    fi
+}
 # ]
 
 # SEC_PRODUCT_FEATURE_BUILD_MAINLINE_API_LEVEL
@@ -144,7 +170,7 @@ if $SOURCE_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
                 "$MODPATH/audio/virtual_vib/services.jar/0001-Disable-virtual-vibration-support.patch"
             SMALI_PATCH "system" "system/framework/services.jar" \
                 "smali/com/android/server/audio/BtHelper\$\$ExternalSyntheticLambda0.smali" "remove"
-            EVAL "sed -i \"/.source/q\" \"$APKTOOL_DIR/system/framework/services.jar/smali_classes2/com/android/server/vibrator/VibratorManagerInternal.smali\""
+            SED_EDIT "$APKTOOL_DIR/system/framework/services.jar/smali_classes2/com/android/server/vibrator/VibratorManagerInternal.smali" '/.source/q'
             SMALI_PATCH "system" "system/framework/services.jar" \
                 "smali_classes2/com/android/server/vibrator/VibratorManagerService\$SamsungBroadcastReceiver\$\$ExternalSyntheticLambda1.smali" "remove"
             SMALI_PATCH "system" "system/framework/services.jar" \
@@ -235,7 +261,7 @@ if ! $SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL; then
             "$MODPATH/resolution/SecSettings.apk/0001-Enable-dynamic-resolution-control.patch"
         SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
             "smali_classes2/com/android/settings/Utils\$\$ExternalSyntheticLambda2.smali" "remove"
-        EVAL "sed -i \"s/^\.implements.*/.implements Landroidx\/core\/view\/OnApplyWindowInsetsListener;/g\" \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes2/com/android/settings/Utils\\\$\\\$ExternalSyntheticLambda3.smali\""
+        SED_EDIT "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes2/com/android/settings/Utils\$\$ExternalSyntheticLambda3.smali" 's/^\.implements.*/.implements Landroidx\/core\/view\/OnApplyWindowInsetsListener;/g'
         SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
             "smali_classes2/com/android/settings/applications/manageapplications/ManageApplications\$ApplicationsAdapter\$\$ExternalSyntheticLambda3.smali" "remove"
         SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
@@ -247,7 +273,7 @@ if ! $SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL; then
         if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
             APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
                 "$MODPATH/resolution/SecSettings.apk/0002-Backport-legacy-DYN_RESOLUTION_CONTROL-code.patch"
-            EVAL "sed -i \"/static fields/,+3d\" \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment.smali\""
+            SED_EDIT "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment.smali" '/static fields/,+3d'
             SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
                 "smali_classes4/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController\$2.smali" "remove"
         fi

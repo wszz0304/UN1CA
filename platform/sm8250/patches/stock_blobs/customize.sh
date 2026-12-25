@@ -4,7 +4,18 @@ LOG_STEP_OUT
 
 LOG_STEP_IN "- Fixing vintf manifest"
 sed -i 's/manifest version="8\.0"/manifest version="9.0"/' "$WORK_DIR/system/system/etc/vintf/manifest.xml"
-sed -i 's/manifest version="8\.0"/manifest version="9.0"/' "$WORK_DIR/system/system/system_ext/etc/vintf/manifest.xml"
+# system_ext lives either in its own partition image or merged into system,
+# depending on TARGET_OS_BUILD_SYSTEM_EXT_PARTITION
+VINTF_SYSTEM_EXT_MANIFEST="$WORK_DIR/system_ext/etc/vintf/manifest.xml"
+if [ ! -f "$VINTF_SYSTEM_EXT_MANIFEST" ]; then
+    VINTF_SYSTEM_EXT_MANIFEST="$WORK_DIR/system/system/system_ext/etc/vintf/manifest.xml"
+fi
+if [ -f "$VINTF_SYSTEM_EXT_MANIFEST" ]; then
+    sed -i 's/manifest version="8\.0"/manifest version="9.0"/' "$VINTF_SYSTEM_EXT_MANIFEST" || return 1
+else
+    LOGE "system_ext vintf manifest not found, manifest version left as is"
+fi
+unset VINTF_SYSTEM_EXT_MANIFEST
 LOG_STEP_OUT
 
 if [[ "$TARGET_CODENAME" == "x1q" || "$TARGET_CODENAME" == "y2q" || "$TARGET_CODENAME" == "z3q" ]]; then

@@ -55,6 +55,11 @@ elif [ ! -f "$SYS_EXT_DIR/apex/com.android.vndk.v$TARGET_BOARD_API_LEVEL.apex" ]
     ADD_TARGET_VNDK_APEX
     LOG "- Patching ${SYS_EXT_DIR//$WORK_DIR/}/etc/vintf/manifest.xml"
     EVAL "sed -i \"s/version>$SOURCE_BOARD_API_LEVEL/version>$TARGET_BOARD_API_LEVEL/g\" \"$SYS_EXT_DIR/etc/vintf/manifest.xml\""
+else
+    # SOURCE_BOARD_API_LEVEL stays at the donor value (34) on purpose: it describes
+    # the source firmware, not this device. The donor already ships the VNDK apex
+    # that matches the target vendor (30), so there is nothing to swap.
+    LOG "- VNDK $TARGET_BOARD_API_LEVEL apex already provided by the source firmware"
 fi
 
 unset SYS_EXT_DIR

@@ -1,0 +1,2 @@
+CN line: Play Integrity hooks are pointless without GMS and rewrite device props
+at app start, which fights the model/identity spoofing used on this line.

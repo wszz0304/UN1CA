@@ -8,7 +8,7 @@ SKIPUNZIP=1
 NOTES_APK="${NOTES_APK:-/media/psf/ROMWork/c2q/133_国行精简与集成_20261225/apk/SamsungNotes-4.4.45.37.apk}"
 
 if [ ! -f "$NOTES_APK" ]; then
-    LOGE "Samsung Notes apk not found: $NOTES_APK, skipping"
+    ABORT "Samsung Notes apk not found: $NOTES_APK. Notes is preinstalled on purpose, so a missing apk is a hard error instead of a silent skip"
 else
     LOG "- Adding Samsung Notes to preload apps"
     NOTES_PRELOAD_PATH="system/preload/SamsungNotes/com.samsung.android.app.notes==/base.apk"

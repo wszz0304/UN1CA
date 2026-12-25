@@ -12,7 +12,8 @@ ALPHA_PKG="com.ruet_cse_1503050.ragib.appbackup.pro"
 ALPHA_PRELOAD="system/preload/AlphaBackupPro/$ALPHA_PKG==/base.apk"
 
 if [ ! -f "$ALPHA_APK" ]; then
-    LOGE "Alpha Backup Pro apk not found: $ALPHA_APK, skipping preload"
+    ABORT "Alpha Backup Pro apk not found: $ALPHA_APK. The ROM ships it by default, so a missing apk is a hard error instead of a silent skip"
+    # the exit above makes the rest of this patch unreachable when the file is gone
 else
     LOG "- Adding Alpha Backup Pro to preload apps"
     mkdir -p "$WORK_DIR/system/$(dirname "$ALPHA_PRELOAD")" || return 1

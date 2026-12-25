@@ -23,8 +23,7 @@ while IFS=: read -r CALENDAR_PATH CALENDAR_FILE; do
     [ -n "$CALENDAR_PATH" ] || continue
 
     if [ ! -f "$CALENDAR_DIR/$CALENDAR_FILE" ]; then
-        LOGE "Calendar apk not found: $CALENDAR_DIR/$CALENDAR_FILE, skipping"
-        continue
+        ABORT "Calendar apk not found: $CALENDAR_DIR/$CALENDAR_FILE. The leftmost page offers the calendar widget, so a missing apk is a hard error instead of a silent skip"
     fi
 
     LOG "- Adding $CALENDAR_FILE to preload apps"

@@ -32,7 +32,7 @@ if [ ! -f "$WEATHER_APK" ] && [ -f "$WEATHER_APK_A13" ]; then
 fi
 
 if [ ! -f "$WEATHER_APK" ]; then
-    LOGE "Samsung Weather apk not found: $WEATHER_APK, skipping"
+    ABORT "Samsung Weather apk not found: $WEATHER_APK. The widget and the leftmost page depend on it, so a missing apk is a hard error instead of a silent skip"
 else
     LOG "- Adding Samsung Weather to preload apps: $(basename "$(dirname "$WEATHER_APK")")"
     WEATHER_PRELOAD_PATH="system/preload/SamsungWeather/com.sec.android.daemonapp==/base.apk"

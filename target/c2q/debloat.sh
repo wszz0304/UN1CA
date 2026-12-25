@@ -49,6 +49,17 @@ system/etc/sysconfig/preinstalled-packages-com.sec.android.soagent.xml
 # verified working on the device. Its HAL stub vendor.qti.hardware.systemhelper@1.0.so stays in
 # vendor/system_ext, so nothing breaks at load time. Drop line 73 from platform/sm8250/debloat.sh
 # if that service ever needs to come back.
+# Baidu fused location provider. The framework resolves the fused provider to
+# com.android.location.fused and the network provider to com.sec.clocationservice
+# (dumpsys location on the running build), and no process of
+# com.baidu.location.fused ever starts, so the apk only adds a privileged package
+# that can reach loc.map.baidu.com. Samsung's own NSFusedLocation_v6.0 is kept:
+# its process does run on the live build and CLocationService leans on it.
+SYSTEM_DEBLOAT+="
+system/priv-app/FusedLocation_Baidu
+system/etc/permissions/privapp-permissions-com.baidu.location.fused.xml
+"
+
 SYSTEM_DEBLOAT+="
 system/priv-app/SystemHelper
 system/etc/permissions/privapp-permissions-com.mobiletools.systemhelper.xml
