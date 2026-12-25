@@ -1,0 +1,4 @@
+id=zz_platform_resign
+name=Re-sign Samsung platform APKs
+author=XqFeng
+description=framework-res.apk and the repacked apps carry the AOSP platform key, so Samsung signed system apps lose their signature permissions and get dropped from shared UIDs on a fresh data rescan; LocationManagerService then dies at boot phase 600 without a fused location provider. Every Samsung platform signed APK under system and product is re-signed with the UN1CA platform key.
