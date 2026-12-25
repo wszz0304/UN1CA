@@ -41,3 +41,29 @@ SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Globa
     'd(Landroid/content/Context;Z)Ljava/util/ArrayList;' \
     'if-eqz v2, :cond_0' \
     '    const/4 v2, 0x1\n\n    if-eqz v2, :cond_0' || return 1
+
+# The China firmware refuses to run the setup wizard without a SIM card:
+#
+#   Le7/q;->s(Landroid/content/Context;)Z returns true when
+#   TelephonyManager.getSimState() is SIM_STATE_ABSENT (1) or UNKNOWN (0),
+#   i.e. it really answers "is there no SIM".
+#
+# Two call sites turn that answer into a hard stop, both in the intro language
+# page's next handler (Ll6/s;.smali):
+#   - SIM absent -> dialog 0x7f12018b / toast 0x7f1200f6
+#     ("Insert SIM card to use setup wizard.") and return, so the wizard never
+#     advances.
+#   - the JIG fallback path shows 0x7f12018f ("Insert a USIM card to activate
+#     your phone.") for the same root cause.
+#
+# Forcing the helper to answer "SIM present" removes every one of those stops
+# with a single patch. Side effects are limited to the wizard's own step-skip
+# logic (Le7/f, SecSetupWizardActivity#e): SIM-dependent steps are then treated
+# as "SIM present", which is what a China wizard expects anyway.
+#
+# Revert by deleting the SMALI_PATCH below.
+LOG "- Removing the SIM-card requirement from SecSetupWizard"
+SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
+    "smali/e7/q.smali" "return" \
+    's(Landroid/content/Context;)Z' \
+    'false' || return 1
