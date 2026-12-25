@@ -40,7 +40,10 @@ SED_EDIT()
 
     # sed -i needs a different syntax on BSD and GNU, writing to a temporary
     # file keeps the helper working on both the Mac tree and the Linux builder
-    sed "$EXPR" "$FILE" > "$FILE.sed_edit" || return 1
+    sed "$EXPR" "$FILE" > "$FILE.sed_edit" || {
+        rm -f "$FILE.sed_edit"
+        return 1
+    }
     mv -f "$FILE.sed_edit" "$FILE" || return 1
 
     AFTER="$(sha1sum "$FILE" | cut -d " " -f 1)"
