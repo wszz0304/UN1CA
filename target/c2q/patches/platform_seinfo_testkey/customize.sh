@@ -21,7 +21,12 @@ SKIPUNZIP=1
 #
 # Mapping the test key to seinfo=platform keeps system app data labelled
 # system_app_data_file, which the policy does let system_server write, so a
-# data wipe no longer bricks the first boot.
+# data wipe no longer breaks the first boot.
+#
+# The donor file is a single line (no newlines at all), so the signer block has
+# to be spliced in by string offset right before the closing </policy> tag: a
+# line based insertion lands above the XML declaration and the whole file stops
+# parsing, which silently puts every package back on seinfo=default.
 
 LOG_STEP_IN "- AOSP test key as seinfo=platform"
 
@@ -38,22 +43,50 @@ if [ -z "$_MP" ]; then
 elif grep -qF "\"$_KEY\"" "$_MP"; then
     LOG "- test key already mapped to seinfo=platform"
 else
-    awk -v k="$_KEY" '
-        /<\/policy[ >]/ && !done {
-            print "  <signer signature=\"" k "\">"
-            print "    <seinfo value=\"platform\"/>"
-            print "  </signer>"
-            done = 1
-        }
-        { print }
-    ' "$_MP" > "$_MP.new" \
-        || ABORT "Could not rewrite plat_mac_permissions.xml"
-    mv -f "$_MP.new" "$_MP"
+    command -v python3 > /dev/null 2>&1 || ABORT "python3 is required to patch plat_mac_permissions.xml"
+
+    python3 - "$_MP" "$_KEY" <<'PYEOF' || ABORT "Could not patch plat_mac_permissions.xml"
+import sys
+
+path, key = sys.argv[1], sys.argv[2]
+raw = open(path, "rb").read().decode("iso-8859-1")
+
+entry = '  <signer signature="%s">\n    <seinfo value="platform"/>\n  </signer>\n' % key
+at = raw.rfind("</policy>")
+if at < 0:
+    print("no closing </policy> tag")
+    sys.exit(1)
+
+patched = raw[:at] + entry + raw[at:]
+
+# The file must keep its XML declaration first and the signer must end up
+# inside the policy element, otherwise Android silently ignores the mapping.
+def between(text, k):
+    o = text.find("<policy")
+    c = text.rfind("</policy>")
+    p = text.find(k)
+    return 0 <= o < p < c
+
+if not patched.startswith("<?xml"):
+    print("xml declaration is no longer first")
+    sys.exit(1)
+if not between(patched, key):
+    print("signer block is outside the policy element")
+    sys.exit(1)
+if patched.count("<policy") != 1 or patched.count("</policy>") != 1:
+    print("unexpected number of policy tags")
+    sys.exit(1)
+
+import xml.etree.ElementTree as ET
+ET.fromstring(patched)
+
+open(path, "wb").write(patched.encode("iso-8859-1"))
+PYEOF
 
     [ "$(grep -cF "\"$_KEY\"" "$_MP")" = 1 ] \
         || ABORT "The test key seinfo mapping did not land in plat_mac_permissions.xml"
     LOG "- platform apps signed with the test key keep seinfo=platform"
 fi
 
-unset _MP _KEY
+unset _MP _KEY _c
 LOG_STEP_OUT
