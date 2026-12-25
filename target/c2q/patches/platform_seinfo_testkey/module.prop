@@ -1,0 +1,4 @@
+id=platform_seinfo_testkey
+name=AOSP test key as seinfo=platform
+author=XqFeng
+description=Platform APKs are signed with the AOSP test key, but the donor policy only maps Samsung's retail certificate to seinfo=platform, so platform app data was labelled app_data_file and system_server could not create SettingsProvider databases on a freshly formatted /data (first boot died with mkdir EACCES and RescueParty loops). The test key is mapped to seinfo=platform.
