@@ -6,7 +6,16 @@ TARGET_NAME="Galaxy Note20 Ultra (Snapdragon)"
 TARGET_CODENAME="c2q"
 TARGET_ASSERT_MODEL=("SM-N986N" "SM-N9860" "SCG06" "SC-53A" "SM-N986U1" "SM-N986U" "SM-N986W")
 TARGET_PLATFORM="sm8250"
-TARGET_FIRMWARE="SM-N9860/TGY/R5CN814671L"
+# XqFeng: main-Cn runs on the mainland China device base. The last CHC build
+# Samsung shipped for SM-N9860 is the Android 13 one (N9860ZCUDHZE1, CSC OZL),
+# which is also what the FOTA server still reports as latest for CHC/SM-N9860.
+# The system and product partitions keep coming from the SM-S9280 CHC donor
+# (SOURCE_FIRMWARE in unica/configs/qssi.sh), so only the device side of this
+# list follows the CHC firmware.
+# The third field is the FUS credential (IMEI or serial), not the build number:
+# extract_fw refuses a build id here. The serial of our own device is enough,
+# the CHC package is already unpacked into out/odin/SM-N9860_CHC.
+TARGET_FIRMWARE="SM-N9860/CHC/R5CN814671L"
 TARGET_EXTRA_FIRMWARES=()
 
 # XqFeng: this branch is maintained locally. The default OTA endpoint points at
