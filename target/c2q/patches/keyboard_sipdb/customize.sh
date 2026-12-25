@@ -18,11 +18,14 @@ SKIPUNZIP=1
 LOG "- Adding keyboard language models to /product/sipdb"
 while IFS= read -r -d '' SIP_FILE; do
     SIP_REL="${SIP_FILE#"$MODPATH"/product/}"
-    mkdir -p "$WORK_DIR/product/$(dirname "$SIP_REL")"
-    cp -a "$SIP_FILE" "$WORK_DIR/product/$SIP_REL" || return 1
     if [ -d "$SIP_FILE" ]; then
+        # Create the directory itself; copying it here would nest a second copy
+        # inside the parent that mkdir -p has already made.
+        mkdir -p "$WORK_DIR/product/$SIP_REL" || return 1
         SET_METADATA "product" "$SIP_REL" 0 0 755 "u:object_r:system_file:s0" || return 1
     else
+        mkdir -p "$WORK_DIR/product/$(dirname "$SIP_REL")" || return 1
+        cp -a "$SIP_FILE" "$WORK_DIR/product/$SIP_REL" || return 1
         SET_METADATA "product" "$SIP_REL" 0 0 644 "u:object_r:system_file:s0" || return 1
     fi
 done < <(find "$MODPATH/product" -mindepth 1 -print0)
