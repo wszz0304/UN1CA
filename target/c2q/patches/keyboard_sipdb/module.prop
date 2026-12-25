@@ -1,0 +1,6 @@
+id=keyboard_sipdb
+name=Keyboard predictive text language models
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Ships the SOGOU (Simplified Chinese) and SwiftKey (en_US) predictive-text databases under /product/sipdb, so HoneyBoard finds them on first boot without waiting for the CSC partition.
