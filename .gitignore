@@ -26,3 +26,8 @@ target/c2q/patches/messages_app/**/*.apk
 
 # JetBrains IDEA 本地工程文件
 .idea/
+
+# macOS 元数据文件，不应进仓库
+.DS_Store
+**/.DS_Store
+._*
