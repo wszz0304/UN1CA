@@ -1,6 +1,19 @@
 KERNEL_TAG="c2q-20261221"
 KERNEL_ZIP="not-ksu-20261221-1a5698ad-c2q.zip"
 
+# XqFeng: the kernel is built from source with scripts/build_kernel_vm.sh and the
+# packages land in KERNEL_LOCAL_DIR. The newest one wins over the author's release,
+# so upgrading the kernel means recompiling rather than waiting for a download.
+# Point KERNEL_LOCAL_DIR somewhere empty to fall back to the author's prebuilt zip.
+KERNEL_LOCAL_DIR="${KERNEL_LOCAL_DIR:-/media/psf/ROMWork/c2q/kernel}"
+if [ -z "${SM8250_OVERSEAS_KERNEL_ZIP:-}" ] && [ -d "$KERNEL_LOCAL_DIR" ]; then
+    SM8250_OVERSEAS_KERNEL_ZIP="$(ls -1t "$KERNEL_LOCAL_DIR"/*-c2q.zip 2>/dev/null | head -n 1 || true)"
+fi
+if [ -n "${SM8250_OVERSEAS_KERNEL_ZIP:-}" ]; then
+    [ -s "$SM8250_OVERSEAS_KERNEL_ZIP" ] || ABORT "Self-built kernel ZIP not found: $SM8250_OVERSEAS_KERNEL_ZIP"
+    LOG "- Using self-built kernel $(basename "$SM8250_OVERSEAS_KERNEL_ZIP")"
+fi
+
 LOG_STEP_IN "- Repacking not_kernel ($KERNEL_TAG)"
 mkdir -p "$TMP_DIR" "$WORK_DIR/kernel"
 KERNEL_TMP="$(mktemp -d "$TMP_DIR/kernel-c2q.XXXXXX")"
