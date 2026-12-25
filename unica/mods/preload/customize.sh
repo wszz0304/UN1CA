@@ -4,9 +4,11 @@ APK_PATH="system/preload/BakaSU/com.resukisu.resukisu-mesa==/base.apk"
 
 LOG "- Adding BakaSU Manager v1.0.0 (35350) to preload apps"
 mkdir -p "$WORK_DIR/system/$(dirname "$APK_PATH")"
-# XqFeng: 缓存必须带版本标记，否则旧 apk 会被无声无息打进去
-# （2026-12-22 实测：日志写 35348，实际打包的是 35309 的旧文件）
-BAKASU_TAG="ksu_35348"
+# XqFeng: the cache must carry a version tag, otherwise a stale apk is copied in
+# silently (2026-12-22: the log said 35348 while a 35309 file was packaged).
+# Keep the tag in sync with BAKASU_MANAGER_APK, otherwise upstream bumps the URL
+# and the build keeps using the cached older manager.
+BAKASU_TAG="ksu_35350"
 if [ -s "$SRC_DIR/cache/bakasu.apk" ] && \
         [ "$(cat "$SRC_DIR/cache/bakasu.tag" 2>/dev/null)" = "$BAKASU_TAG" ]; then
     LOG "- Using cached BakaSU Manager ($BAKASU_TAG)"
