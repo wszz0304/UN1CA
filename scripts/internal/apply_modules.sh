@@ -138,8 +138,12 @@ elif [ ! -d "$1" ]; then
     exit 1
 fi
 
-while IFS= read -r f; do
+# XqFeng: feed the module list on a private file descriptor. Some modules run tools
+# that read from stdin (the wallpaper mod calls ffmpeg without -nostdin), and those
+# consumed the remaining entries of this list, so modules sorted after them were
+# silently never executed (e.g. zz_platform_resign was skipped in every build).
+while IFS= read -r f <&3; do
     APPLY_MODULE "$f"
-done < <(find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
+done 3< <(find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
 
 exit 0
