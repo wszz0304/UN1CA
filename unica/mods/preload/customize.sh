@@ -31,6 +31,26 @@ LOG "- Using Galaxy S26 Samsung Internet app"
 PRELOAD_APK_LIST="$WORK_DIR/system/system/etc/vpl_apks_count_list.txt"
 touch "$PRELOAD_APK_LIST" || return 1
 
+# XqFeng: the debloat stage runs before the mods and may remove single preload
+# apps, which would leave entries behind that point at files which no longer
+# exist. Prune those first, then append whatever is really in the tree.
+if [ -s "$PRELOAD_APK_LIST" ]; then
+    PRELOAD_PRUNED="$(mktemp)"
+    while IFS= read -r i; do
+        case "$i" in
+            /system/preload/*)
+                if [ ! -f "$WORK_DIR/system$i" ]; then
+                    LOG "- Dropping stale preload entry \"${i//\//}\""
+                    continue
+                fi
+                ;;
+        esac
+        printf '%s\n' "$i"
+    done < "$PRELOAD_APK_LIST" > "$PRELOAD_PRUNED"
+    mv -f "$PRELOAD_PRUNED" "$PRELOAD_APK_LIST" || return 1
+    unset PRELOAD_PRUNED
+fi
+
 while IFS= read -r i; do
     i="${i//$WORK_DIR\/system\//}"
 

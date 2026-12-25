@@ -1,0 +1,6 @@
+id=product_identity
+name=Align product build version identity
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Pins ro.product.build.version.release/sdk and the product device/name fields to the system image values so the merged ROM stops reporting three different Android identities (system 17/37, product 16/36, vendor 11/30)
