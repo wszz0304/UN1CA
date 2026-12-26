@@ -1,6 +1,6 @@
 service sogou_ime_default /system/bin/sh /system/etc/sogou_ime_default.sh
     class late_start
-    user root
+    user system
     group root system
     oneshot
     disabled

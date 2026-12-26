@@ -1,6 +1,6 @@
 service ramplus_off /system/bin/sh /system/etc/ramplus_off.sh
     class late_start
-    user root
+    user system
     group root system
     oneshot
     disabled

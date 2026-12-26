@@ -1,9 +1,7 @@
 #!/system/bin/sh
 # One shot: clear the resident app list only while the key is still unset. A
 # device that has already been through this boot keeps whatever the user chose.
-MARKER="/data/misc/resident_apps_clear.applied"
-
-if [ -f "$MARKER" ]; then
+if [ "$(getprop persist.xqfeng.resident_apps_clear)" = "1" ]; then
     exit 0
 fi
 
@@ -14,9 +12,9 @@ CURRENT="$(settings get system ram.resident 2>/dev/null)"
 case "$CURRENT" in
     null|"")
         settings put system ram.resident ""
-        echo "ram.resident was unset -> empty" > "$MARKER"
+        setprop persist.xqfeng.resident_apps_clear 1
         ;;
     *)
-        echo "ram.resident already set to '$CURRENT', left alone" > "$MARKER"
+        setprop persist.xqfeng.resident_apps_clear 1
         ;;
 esac

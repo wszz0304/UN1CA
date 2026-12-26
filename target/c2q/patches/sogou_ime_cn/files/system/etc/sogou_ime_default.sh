@@ -1,9 +1,7 @@
 #!/system/bin/sh
 # One shot: the CHC keyboard has to be enabled and selected once. Doing it every
 # boot would override a user who picks another keyboard later.
-MARKER="/data/misc/sogou_ime_default.applied"
-
-if [ -f "$MARKER" ]; then
+if [ "$(getprop persist.xqfeng.sogou_ime_default)" = "1" ]; then
     exit 0
 fi
 
@@ -23,7 +21,7 @@ WANTED="com.sohu.inputmethod.sogou.samsung"
 CURRENT="$(settings get secure default_input_method 2>/dev/null)"
 case "$CURRENT" in
     "$WANTED"/*)
-        echo "default_input_method already $CURRENT" > "$MARKER"
+        setprop persist.xqfeng.sogou_ime_default 1
         exit 0
         ;;
 esac
@@ -32,4 +30,4 @@ esac
 settings put secure enabled_input_methods \
     "com.sohu.inputmethod.sogou.samsung/.SogouIME:com.samsung.android.honeyboard/.service.HoneyBoardService"
 settings put secure default_input_method "com.sohu.inputmethod.sogou.samsung/.SogouIME"
-echo "default_input_method ${CURRENT} -> sogou" > "$MARKER"
+setprop persist.xqfeng.sogou_ime_default 1
