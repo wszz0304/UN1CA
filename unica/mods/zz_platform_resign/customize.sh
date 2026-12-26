@@ -56,8 +56,12 @@ for _part in system product; do
     [ -d "$_root" ] || continue
 
     while IFS= read -r _apk; do
-        case "${_apk//$WORK_DIR\//}" in
-            system/priv-app/TouchToSearch/*)
+        # Path after stripping $WORK_DIR/ is system/system/priv-app/... on this
+        # tree (the system partition root lives in WORK_DIR/system/system), while
+        # the old rule only matched system/priv-app/... and never fired. Match the
+        # suffix so both layouts (and the product partition) are covered.
+        case "$_apk" in
+            */priv-app/TouchToSearch/*)
                 _KEPT=$((_KEPT + 1))
                 continue
                 ;;

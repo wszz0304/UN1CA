@@ -1,0 +1,6 @@
+id=honeyboard_zh_lm
+name=HoneyBoard Simplified Chinese LM
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Injects the Simplified Chinese prediction model into HoneyBoard as an lmFromAsset payload so the keyboard installs it on first start instead of asking for a download.

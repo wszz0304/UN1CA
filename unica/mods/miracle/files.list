@@ -77,8 +77,6 @@ system/lib64/libtensorflowlite_gpu_delegate.so
 system/lib64/libveframework.videoeditor.samsung.so
 system/preload/SBrowser/SBrowser.apk
 system/priv-app/AIOSKernelService/AIOSKernelService.apk
-system/priv-app/Bixby/Bixby.apk
-system/priv-app/BixbyInterpreter/BixbyInterpreter.apk
 system/priv-app/CallAssistant/CallAssistant.apk
 system/priv-app/EnvironmentAdaptiveDisplay/EnvironmentAdaptiveDisplay.apk
 system/priv-app/LiveEffectService/LiveEffectService.apk

@@ -1,0 +1,6 @@
+id=navbar_gestural_default
+name=Gestural navigation as framework default
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Makes gesture navigation the framework base and restores the heights in the NavigationBarMode3Button RRO, so first boot is gesture mode and a partially applied overlay pair can no longer draw a 48dp bar over a 15dp inset.
