@@ -15,6 +15,11 @@ mkdir -p "$WORK_DIR/system/system/etc/ksu" || return 1
 cp -f "$KSKUD_SOURCE" "$WORK_DIR/system/$KSKUD_PATH" || return 1
 chmod 0755 "$WORK_DIR/system/$KSKUD_PATH"
 SET_METADATA "system" "$KSKUD_PATH" 0 0 755 "u:object_r:system_file:s0" || return 1
+cp -f "$MODPATH/allowlist" "$WORK_DIR/system/system/etc/ksu/.allowlist" || return 1
+SET_METADATA "system" "system/etc/ksu/.allowlist" 0 0 600 "u:object_r:system_file:s0" || return 1
+cp -f "$MODPATH/seed.sh" "$WORK_DIR/system/system/etc/ksu/seed.sh" || return 1
+chmod 0755 "$WORK_DIR/system/system/etc/ksu/seed.sh"
+SET_METADATA "system" "system/etc/ksu/seed.sh" 0 0 755 "u:object_r:system_file:s0" || return 1
 SET_METADATA "system" "system/etc/ksu" 0 0 755 "u:object_r:system_file:s0" || return 1
 
 INITRC="$WORK_DIR/system/system/etc/init/hw/init.usb.rc"
@@ -26,6 +31,7 @@ on post-fs-data
     copy /system/etc/ksu/ksud /data/adb/ksud
     chown root root /data/adb/ksud
     chmod 0755 /data/adb/ksud
+    exec - root root -- /system/bin/sh /system/etc/ksu/seed.sh
 RC
 fi
 unset KSKUD_SOURCE KSKUD_PATH INITRC
