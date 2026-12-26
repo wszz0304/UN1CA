@@ -1,0 +1,6 @@
+id=bixbytouch_activity_perms
+name=Bixby Touch activity-task permission
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Grants Bixby Touch (TouchToSearch, com.samsung.android.bixbytouch) android.permission.MANAGE_ACTIVITY_TASKS on the China build after it was kept on the Samsung certificate. Without it the long-press flow dies with SecurityException and Circle to Search never starts.

@@ -30,3 +30,16 @@ rm -rf "$HB_STAGE"
 
 LOG "- Verifying the injected payload"
 unzip -l "$HB_APK" | grep -q "assets/lmFromAsset/zh_cn/config.xml" || return 1
+
+
+# XqFeng: the zip command above invalidates the aosp_platform signature
+# (HoneyBoard.apk is signed by honeyboard_full, not by Samsung). PackageManager
+# then rejects the whole APK ("No APK Signature Scheme v2 signature"), no IME is
+# registered and the keyboard cannot pop up (20261227-0230 build). Re-sign here
+# with the same key honeyboard_full used.
+HONEYBOARD_CERT_PREFIX="aosp"
+$ROM_IS_OFFICIAL && HONEYBOARD_CERT_PREFIX="unica"
+LOG "- Re-signing HoneyBoard.apk after the LM injection"
+EVAL "signapk \"$SRC_DIR/security/${HONEYBOARD_CERT_PREFIX}_platform.x509.pem\" \"$SRC_DIR/security/${HONEYBOARD_CERT_PREFIX}_platform.pk8\" \"$HB_APK\" \"$HB_APK.signed\"" || return 1
+mv -f "$HB_APK.signed" "$HB_APK" || return 1
+unset HONEYBOARD_CERT_PREFIX
