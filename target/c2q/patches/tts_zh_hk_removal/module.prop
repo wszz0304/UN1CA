@@ -1,0 +1,6 @@
+id=tts_zh_hk_removal
+name=Drop the Cantonese Samsung TTS voice
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Removes SamsungTTSVoice_zh_HK_f00 and its preinstalled-packages sysconfig entry, so the Cantonese voice is neither shipped nor listed as a preload that no longer exists.
