@@ -1,0 +1,6 @@
+id=nfc_apex_uid
+name=NFC: let the nfcservices module own android.uid.nfc
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Removes Samsung SecNfc so the NFC mainline module in /system/apex can claim android.uid.nfc; the two share that uid and their signatures differ, which made NfcNciApex fail to scan and every NfcAdapter call throw.
