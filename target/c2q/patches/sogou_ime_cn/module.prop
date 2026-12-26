@@ -1,6 +1,0 @@
-id=c2q_sogou_ime_cn
-name=CHC Sogou keyboard on preload with Simplified Chinese default
-version=1.0
-versionCode=1
-author=XqFeng
-description=Ships CustomizedSogouIME from the CHC firmware and makes it the default input method on first boot, so the global HoneyBoard no longer leaves the keyboard without Chinese prediction.

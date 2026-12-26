@@ -1,0 +1,6 @@
+id=xqfeng_tweaks
+name=XqFeng default tweaks
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Turns RAM Plus off and clears the SmartManager resident app list after the first boot.

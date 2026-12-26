@@ -40,8 +40,8 @@ etc/init/vendor_flash_recovery.rc
 
 # PDP apps
 # Listed one by one instead of the whole system/preload folder: the c2q port
-# installs the CHC keyboard (CustomizedSogouIME) there as its Simplified
-# Chinese input method, see target/c2q/patches/sogou_ime_cn.
+# copies its own payloads (Samsung Notes, Weather, DeviceSpoof) into preload
+# before this file is sourced, and a blanket rule would wipe them.
 SYSTEM_DEBLOAT+="
 system/preload/GoogleCalendarSyncAdapter
 system/preload/PhotoEditor_AIFull

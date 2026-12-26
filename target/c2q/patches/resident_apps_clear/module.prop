@@ -1,6 +1,0 @@
-id=c2q_resident_apps_clear
-name=SmartManager resident app list starts empty
-version=1.0
-versionCode=1
-author=XqFeng
-description=Writes the SmartManager resident app key empty on the first boot so the memory page does not start with Samsung's recommended packages kept resident.

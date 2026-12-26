@@ -139,7 +139,6 @@ unset MINOR_MODE_LIST
 # vpl_apks_count_list.txt.
 SYSTEM_DEBLOAT="$(grep -vx 'system/preload' <<< "$SYSTEM_DEBLOAT")"
 SYSTEM_DEBLOAT+="
-system/preload/CustomizedSogouIME
 system/preload/GoogleCalendarSyncAdapter
 system/preload/PhotoEditor_AIFull
 system/preload/SamsungMagnifier3

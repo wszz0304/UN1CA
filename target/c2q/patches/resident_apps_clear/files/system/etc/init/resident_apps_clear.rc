@@ -1,9 +1,0 @@
-service resident_apps_clear /system/bin/sh /system/etc/resident_apps_clear.sh
-    class late_start
-    user system
-    group root system
-    oneshot
-    disabled
-
-on property:sys.boot_completed=1
-    start resident_apps_clear

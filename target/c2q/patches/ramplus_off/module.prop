@@ -1,6 +1,0 @@
-id=ramplus_off
-name=RAM Plus off by default
-version=1.0.0
-versionCode=1
-author=XqFeng
-description=Adds a one-shot init service that writes ram_expand_size=0 once, so a freshly wiped device boots with RAM Plus disabled instead of the 4096 MB default.

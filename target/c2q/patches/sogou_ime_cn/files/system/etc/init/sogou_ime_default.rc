@@ -1,9 +1,0 @@
-service sogou_ime_default /system/bin/sh /system/etc/sogou_ime_default.sh
-    class late_start
-    user system
-    group root system
-    oneshot
-    disabled
-
-on property:sys.boot_completed=1
-    start sogou_ime_default
