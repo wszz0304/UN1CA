@@ -47,7 +47,6 @@ system/preload/GoogleCalendarSyncAdapter
 system/preload/PhotoEditor_AIFull
 system/preload/SamsungMagnifier3
 system/preload/SamsungPayStub
-system/preload/SamsungWeather
 system/preload/SAssistant_downloadable
 system/preload/SearchWidgetAPP
 system/preload/SmartSwitchAgent

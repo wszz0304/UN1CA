@@ -45,3 +45,5 @@ target/t2s/patches/variants/vendor/** binary
 *.dlc binary
 platform/sm8250/mods/miracle/fancam/vendor/** binary
 platform/sm8250/patches/wfd_smartview_fix/system/** binary
+# Prediction models are binary payloads; git must never touch their bytes.
+*.ldb binary
