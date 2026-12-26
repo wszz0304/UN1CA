@@ -65,6 +65,22 @@ with open(path, "r+b") as f:
 print("  - kernel localversion author rewritten in %d place(s)" % hits)
 PY
 
+# XqFeng: KernelSU's allow_shell module parameter is false on a release kernel, so
+# `adb shell su` is denied until com.android.shell is added to the KSU allowlist.
+# Pass allow_shell=1 on the kernel command line so shell root works from the
+# first boot (the module parameter is parsed for built-in KernelSU as well).
+_KERNEL_CMDLINE_SET=0
+for _KERNEL_I in "${!KERNEL_ARGS[@]}"; do
+    if [ "${KERNEL_ARGS[$_KERNEL_I]}" = "--cmdline" ]; then
+        KERNEL_ARGS[$((_KERNEL_I + 1))]="${KERNEL_ARGS[$((_KERNEL_I + 1))]} allow_shell=1"
+        _KERNEL_CMDLINE_SET=1
+    fi
+done
+if [ "$_KERNEL_CMDLINE_SET" != "1" ]; then
+    KERNEL_ARGS+=("--cmdline" "allow_shell=1")
+fi
+unset _KERNEL_CMDLINE_SET _KERNEL_I
+
 LOG "- Repacking boot.img"
 printf -v KERNEL_COMMAND '%q ' mkbootimg "${KERNEL_ARGS[@]}" -o "$KERNEL_TMP/new-boot.img"
 EVAL "$KERNEL_COMMAND" || return 1

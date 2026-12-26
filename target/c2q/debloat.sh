@@ -161,3 +161,12 @@ system/preload/VisionIntelligence3.7
 SYSTEM_DEBLOAT+="
 system/preload/SamsungWeather/SamsungWeather.apk
 "
+
+
+# The calendar patch adds GoogleCalendarSyncAdapter in the pkg== preload layout;
+# the upstream debloat entry for the whole directory would delete it again
+# (build 20261226-1939: added at log 1423, deleted at 2150). Only remove the
+# donor's flat preload stub, like SamsungWeather above.
+SYSTEM_DEBLOAT+="
+system/preload/GoogleCalendarSyncAdapter/GoogleCalendarSyncAdapter.apk
+"

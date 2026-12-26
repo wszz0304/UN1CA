@@ -1,2 +1,0 @@
-# Keyboard databases under product/ are binary: never normalise line endings.
-product/** -text -diff

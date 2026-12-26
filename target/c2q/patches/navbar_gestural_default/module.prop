@@ -1,6 +1,0 @@
-id=navbar_gestural_default
-name=Gestural navigation as framework default
-version=1.0.0
-versionCode=1
-author=XqFeng
-description=Sets config_navBarInteractionMode=2 in framework-res so first boot lands in gesture mode; every other navigation bar dimension and boolean is left at the Samsung stock value, because changing them together with the RROs made the bar draw a single back button.

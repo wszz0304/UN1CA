@@ -43,7 +43,6 @@ etc/init/vendor_flash_recovery.rc
 # copies its own payloads (Samsung Notes, Weather, DeviceSpoof) into preload
 # before this file is sourced, and a blanket rule would wipe them.
 SYSTEM_DEBLOAT+="
-system/preload/GoogleCalendarSyncAdapter
 system/preload/PhotoEditor_AIFull
 system/preload/SamsungMagnifier3
 system/preload/SamsungPayStub
@@ -173,8 +172,9 @@ system/app/PlayAutoInstallConfig
 # Keep HwModuleTest (HMT), its test helpers and permission allowlists for the
 # dialer's *#0*# hardware diagnostics menu.
 
-# Language packs
-SYSTEM_DEBLOAT+="$(find "$WORK_DIR/system" -type d -name "*TTSVoice*" | sed "s|$WORK_DIR/system/||g")"
+# XqFeng (main-Cn): do NOT wipe every SamsungTTSVoice pack. The upstream
+# wildcard removed zh_CN too, leaving Samsung TTS without a Chinese voice.
+# target/c2q/debloat.sh drops only the zh_HK voice we do not want.
 
 # LED Cover Service
 [ "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_CONFIG_NFC_LED_COVER_LEVEL")" -lt "30" ] && SYSTEM_DEBLOAT+="

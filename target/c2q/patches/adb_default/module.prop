@@ -1,0 +1,6 @@
+id=adb_default
+name=USB debugging on by default
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Enables adb in persist.sys.usb.config and disables adb authentication on the China build so the setup wizard boot log can be captured without unlocking developer options first.

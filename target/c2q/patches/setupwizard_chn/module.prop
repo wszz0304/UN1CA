@@ -1,6 +1,6 @@
 id=setupwizard_chn
-name=SetupWizard China step sequence
-version=1.0.0
-versionCode=1
+name=SetupWizard China SIM gate removal
+version=1.1.0
+versionCode=2
 author=XqFeng
-description=Forces the China quick-start step sequence in SecSetupWizard so first boot shows language, Wi-Fi, date and time and account steps instead of the stripped 14-step list.
+description=Keeps the stock SM-S9280 CHC China quick-start sequence untouched and only stops SecSetupWizard from refusing to continue without a SIM card.

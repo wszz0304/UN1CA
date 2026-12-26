@@ -1,0 +1,6 @@
+id=samsung_vintf_soter_ifaa
+name=Samsung Soter/IFAA VINTF declarations
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Restores the vendor.samsung.hardware.soter@3.0 and vendor.samsung.hardware.ifaa@1.0 HIDL declarations that the sm8250 generic vendor manifest drops, so WeChat/Alipay fingerprint payments get their HALs.
