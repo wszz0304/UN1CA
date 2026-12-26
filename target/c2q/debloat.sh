@@ -140,7 +140,6 @@ unset MINOR_MODE_LIST
 SYSTEM_DEBLOAT="$(grep -vx 'system/preload' <<< "$SYSTEM_DEBLOAT")"
 SYSTEM_DEBLOAT+="
 system/preload/CustomizedSogouIME
-system/preload/GoogleCalendarSyncAdapter
 system/preload/PhotoEditor_AIFull
 system/preload/SamsungMagnifier3
 system/preload/SamsungPayStub
