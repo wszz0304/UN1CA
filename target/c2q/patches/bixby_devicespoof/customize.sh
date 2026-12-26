@@ -33,9 +33,9 @@ for SPOOF_FILE in DeviceSpoof.apk devicespoof-module-1.1.zip Zygisk-Next-1.5.3.z
 done
 
 LOG "- Adding DeviceSpoof to preload apps"
-mkdir -p "$WORK_DIR/system/$SPOOF_PRELOAD/$SPOOF_PKG==" || return 1
+mkdir -p "$WORK_DIR/system/$SPOOF_PRELOAD" || return 1
 cp -f "$BIXBY_SPOOF_DIR/DeviceSpoof.apk" \
-    "$WORK_DIR/system/$SPOOF_PRELOAD/$SPOOF_PKG==/base.apk" || return 1
+    "$WORK_DIR/system/$SPOOF_PRELOAD/DeviceSpoof.apk" || return 1
 
 LOG "- Adding the DeviceSpoof and Zygisk Next module packages next to it"
 mkdir -p "$WORK_DIR/system/$SPOOF_PRELOAD/ksu" || return 1
