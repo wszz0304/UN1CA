@@ -27,6 +27,20 @@ SKIPUNZIP=1
 LOG_STEP_IN "- Re-signing Samsung platform APKs with the UN1CA platform key"
 
 _SAMSUNG_PLATFORM_SERIAL="D20995A79C0DAAD6"
+
+# TouchToSearch (Circle to Search) keeps its Samsung signature on purpose.
+# liblogsave.so derives the key that decrypts assets/logtag.txt from the APK
+# signature and only returns the encrypted config entries when that check
+# passes. Re-signed builds log
+#
+#   E LogSave: Verification failed
+#   E BBT.LogTag: java.io.FileNotFoundException:
+#
+# which leaves the Retrofit base URL empty and crashes the feature with
+# "Expected URL scheme 'http' or 'https' but no scheme was found for".
+# The privileged permissions this package needs are granted through
+# privapp-permissions-com.samsung.android.bixbytouch.xml, so staying on the
+# original certificate costs only the signature-only extras.
 _PEM="$SRC_DIR/security/aosp_platform.x509.pem"
 _PK8="$SRC_DIR/security/aosp_platform.pk8"
 
@@ -35,12 +49,20 @@ command -v signapk > /dev/null 2>&1 || ABORT "signapk is not available in PATH"
 
 _DONE=0
 _NO_SIG=0
+_KEPT=0
 
 for _part in system product; do
     _root="$WORK_DIR/$_part"
     [ -d "$_root" ] || continue
 
     while IFS= read -r _apk; do
+        case "${_apk//$WORK_DIR\//}" in
+            system/priv-app/TouchToSearch/*)
+                _KEPT=$((_KEPT + 1))
+                continue
+                ;;
+        esac
+
         _sig="$(unzip -l "$_apk" 2> /dev/null | grep -oE 'META-INF/[^ ]*\.(RSA|EC|DSA)' | head -1)"
         if [ -z "$_sig" ]; then
             _NO_SIG=$((_NO_SIG + 1))
@@ -62,7 +84,7 @@ for _part in system product; do
     done < <(find "$_root" -name "*.apk" -type f)
 done
 
-LOG "- Re-signed $_DONE APK(s) with the UN1CA platform key ($_NO_SIG without a v1 signature)"
+LOG "- Re-signed $_DONE APK(s) with the UN1CA platform key ($_NO_SIG without a v1 signature, $_KEPT kept on the Samsung certificate)"
 
-unset _SAMSUNG_PLATFORM_SERIAL _PEM _PK8 _part _root _apk _sig _serial _DONE _NO_SIG
+unset _SAMSUNG_PLATFORM_SERIAL _PEM _PK8 _part _root _apk _sig _serial _DONE _NO_SIG _KEPT
 LOG_STEP_OUT
