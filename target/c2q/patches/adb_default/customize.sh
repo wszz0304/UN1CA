@@ -33,3 +33,16 @@ if [ -f "$WORK_DIR/system/system/etc/init/hw/init.usb.rc" ]; then
         } >> "$WORK_DIR/system/system/etc/init/hw/init.usb.rc"
     fi
 fi
+
+
+# XqFeng: on a user build adbd ignores ro.adb.secure=0 (ALLOW_ADBD_NO_AUTH is not
+# compiled in), so the RSA authorization prompt still appears after a data wipe.
+# /adb_keys points to /product/etc/security/adb_keys: preload the maintainer's
+# adb public key there so the host is authorized from the very first boot.
+LOG "- Installing the host ADB public key to /product/etc/security/adb_keys"
+ADB_KEYS_DIR="$WORK_DIR/product/etc/security"
+mkdir -p "$ADB_KEYS_DIR" || return 1
+cp -f "$MODPATH/adb_keys" "$ADB_KEYS_DIR/adb_keys" || return 1
+chmod 0644 "$ADB_KEYS_DIR/adb_keys" || return 1
+SET_METADATA "product" "etc/security/adb_keys" 0 0 644 "u:object_r:adb_keys_file:s0" || return 1
+unset ADB_KEYS_DIR
