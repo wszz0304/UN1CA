@@ -72,12 +72,12 @@ PY
 _KERNEL_CMDLINE_SET=0
 for _KERNEL_I in "${!KERNEL_ARGS[@]}"; do
     if [ "${KERNEL_ARGS[$_KERNEL_I]}" = "--cmdline" ]; then
-        KERNEL_ARGS[$((_KERNEL_I + 1))]="${KERNEL_ARGS[$((_KERNEL_I + 1))]} allow_shell=1"
+        KERNEL_ARGS[$((_KERNEL_I + 1))]="${KERNEL_ARGS[$((_KERNEL_I + 1))]} allow_shell=1 kernelsu.allow_shell=1"
         _KERNEL_CMDLINE_SET=1
     fi
 done
 if [ "$_KERNEL_CMDLINE_SET" != "1" ]; then
-    KERNEL_ARGS+=("--cmdline" "allow_shell=1")
+    KERNEL_ARGS+=("--cmdline" "allow_shell=1 kernelsu.allow_shell=1")
 fi
 unset _KERNEL_CMDLINE_SET _KERNEL_I
 

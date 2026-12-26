@@ -1,0 +1,6 @@
+id=shell_su_default
+name=Shell su by default
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Installs the KernelSU ksud binary into /data/adb/ksud at post-fs-data and keeps allow_shell=1 on the kernel command line, so adb shell su works from the first boot without toggling it in the manager.
