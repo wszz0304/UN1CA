@@ -39,8 +39,19 @@ etc/init/vendor_flash_recovery.rc
 "
 
 # PDP apps
+# Listed one by one instead of the whole system/preload folder: the c2q port
+# installs the CHC keyboard (CustomizedSogouIME) there as its Simplified
+# Chinese input method, see target/c2q/patches/sogou_ime_cn.
 SYSTEM_DEBLOAT+="
-system/preload
+system/preload/GoogleCalendarSyncAdapter
+system/preload/PhotoEditor_AIFull
+system/preload/SamsungMagnifier3
+system/preload/SamsungPayStub
+system/preload/SamsungWeather
+system/preload/SAssistant_downloadable
+system/preload/SearchWidgetAPP
+system/preload/SmartSwitchAgent
+system/preload/SmartSwitchStub
 "
 
 truncate -s 0 "$WORK_DIR/system/system/etc/vpl_apks_count_list.txt"
