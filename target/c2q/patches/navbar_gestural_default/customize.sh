@@ -1,22 +1,22 @@
 # shellcheck shell=bash
 SKIPUNZIP=1
 
-# framework-res still declares the 3 button bar as the base configuration
-# (config_navBarInteractionMode=0, navigation_bar_height=48dp), and gesture mode
-# only exists while the NavigationBarModeGestural RRO is enabled. Two things go
-# wrong on this port because of that:
+# framework-res declares the 3 button bar as the base configuration
+# (config_navBarInteractionMode=0). Gesture mode therefore only exists while a
+# NavigationBarModeGestural RRO is enabled, which is not the case after a data
+# wipe: the device comes up with 3 button until something enables that overlay.
 #
-#   * every data wipe lands on 3 button until something enables the gestural
-#     RRO, which is why the setup wizard shows 3 button as the choice, and
-#   * if both NavigationBarModeGestural and NavigationBarMode3Button are enabled
-#     at once, the bar is laid out from navigation_bar_frame_height (48dp/126px,
-#     the value both RROs carry) while window insets come from
-#     navigation_bar_height (15dp/39px from the gestural RRO), so the buttons
-#     are drawn 87px into the content they are supposed to reserve space for.
+# Only the interaction mode is flipped here. An earlier revision of this module
+# also rewrote navigation_bar_height / _height_landscape / _width /
+# _gesture_height, config_backGestureInset and the config_navBar* booleans, and
+# restored the 48dp values inside the NavigationBarMode3Button RRO. On the
+# device that produced a 1080x126 navbar surface in both modes which draws a
+# single back chevron at the left edge and no home/recents buttons or gesture
+# handle at all: the stock Samsung layout expects its stock dimens to stay in
+# place next to the RRO that is meant to be active. Keep Samsung's numbers,
+# change only the mode.
 #
-# Make the gestural values the framework base, and give the 3 button RRO the
-# resources it used to inherit from the base, so switching to buttons later stays
-# correct instead of inheriting the 15dp gesture heights.
+# Revert by deleting this module.
 
 NAV_SET()
 {
@@ -34,44 +34,11 @@ NAV_SET()
     sed -i "s|</resources>|    <$TAG name=\"$NAME\">$VALUE</$TAG>\n</resources>|" "$FILE_PATH"
 }
 
-LOG "- Setting gesture navigation as the framework base"
+LOG "- Setting gesture navigation as the framework default mode"
 DECODE_APK "system" "system/framework/framework-res.apk"
 
 FRAMEWORK_VALUES="$APKTOOL_DIR/system/framework/framework-res.apk/res/values"
 
 NAV_SET "$FRAMEWORK_VALUES/integers.xml" integer config_navBarInteractionMode 2
-NAV_SET "$FRAMEWORK_VALUES/integers.xml" integer config_navBarOpacityMode 2
-NAV_SET "$FRAMEWORK_VALUES/dimens.xml" dimen navigation_bar_height 15.0dp
-NAV_SET "$FRAMEWORK_VALUES/dimens.xml" dimen navigation_bar_height_landscape 15.0dp
-NAV_SET "$FRAMEWORK_VALUES/dimens.xml" dimen navigation_bar_width 15.0dp
-NAV_SET "$FRAMEWORK_VALUES/dimens.xml" dimen navigation_bar_gesture_height 32.0dp
-NAV_SET "$FRAMEWORK_VALUES/dimens.xml" dimen config_backGestureInset 30.0dp
-NAV_SET "$FRAMEWORK_VALUES/bools.xml" bool config_allowSeamlessRotationDespiteNavBarMoving true
-NAV_SET "$FRAMEWORK_VALUES/bools.xml" bool config_attachNavBarToAppDuringTransition true
-NAV_SET "$FRAMEWORK_VALUES/bools.xml" bool config_imeDrawsImeNavBar true
-NAV_SET "$FRAMEWORK_VALUES/bools.xml" bool config_navBarAlwaysShowOnSideEdgeGesture true
-NAV_SET "$FRAMEWORK_VALUES/bools.xml" bool config_navBarCanMove false
-NAV_SET "$FRAMEWORK_VALUES/bools.xml" bool config_navBarNeedsScrim false
-NAV_SET "$FRAMEWORK_VALUES/bools.xml" bool config_navBarTapThrough true
-NAV_SET "$FRAMEWORK_VALUES/bools.xml" bool config_showNavigationBar true
 
-LOG "- Restoring the 3 button resources in NavigationBarMode3Button"
-DECODE_APK "product" "overlay/NavigationBarMode3Button/NavigationBarMode3ButtonOverlay.apk"
-
-BUTTON_VALUES="$APKTOOL_DIR/product/overlay/NavigationBarMode3Button/NavigationBarMode3ButtonOverlay.apk/res/values"
-
-NAV_SET "$BUTTON_VALUES/dimens.xml" dimen navigation_bar_height 48.0dp
-NAV_SET "$BUTTON_VALUES/dimens.xml" dimen navigation_bar_height_landscape 48.0dp
-NAV_SET "$BUTTON_VALUES/dimens.xml" dimen navigation_bar_width 48.0dp
-NAV_SET "$BUTTON_VALUES/dimens.xml" dimen config_backGestureInset 0.0dp
-NAV_SET "$BUTTON_VALUES/integers.xml" integer config_navBarOpacityMode 0
-NAV_SET "$BUTTON_VALUES/bools.xml" bool config_allowSeamlessRotationDespiteNavBarMoving false
-NAV_SET "$BUTTON_VALUES/bools.xml" bool config_attachNavBarToAppDuringTransition false
-NAV_SET "$BUTTON_VALUES/bools.xml" bool config_imeDrawsImeNavBar false
-NAV_SET "$BUTTON_VALUES/bools.xml" bool config_navBarAlwaysShowOnSideEdgeGesture false
-NAV_SET "$BUTTON_VALUES/bools.xml" bool config_navBarCanMove true
-NAV_SET "$BUTTON_VALUES/bools.xml" bool config_navBarNeedsScrim true
-NAV_SET "$BUTTON_VALUES/bools.xml" bool config_navBarTapThrough false
-NAV_SET "$BUTTON_VALUES/bools.xml" bool config_showNavigationBar false
-
-unset NAV_SET FRAMEWORK_VALUES BUTTON_VALUES
+unset NAV_SET FRAMEWORK_VALUES
