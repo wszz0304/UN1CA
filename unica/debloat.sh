@@ -44,12 +44,7 @@ etc/init/vendor_flash_recovery.rc
 # before this file is sourced, and a blanket rule would wipe them.
 SYSTEM_DEBLOAT+="
 system/preload/PhotoEditor_AIFull
-system/preload/SamsungMagnifier3
 system/preload/SamsungPayStub
-system/preload/SAssistant_downloadable
-system/preload/SearchWidgetAPP
-system/preload/SmartSwitchAgent
-system/preload/SmartSwitchStub
 "
 
 truncate -s 0 "$WORK_DIR/system/system/etc/vpl_apks_count_list.txt"
