@@ -1,0 +1,6 @@
+id=onetouch_entrance
+name=OneTouch (Smart Drag and drop / Smart Collection) entrance
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Sets ro.otch.support.entrance=true so CoreRune.FW_SUPPORT_ONE_TOUCH is true and OneTouch's dynamic Settings entries (智能拖放 / 智能收藏) are visible in Advanced features.
