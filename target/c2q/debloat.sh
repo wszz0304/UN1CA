@@ -141,15 +141,8 @@ SYSTEM_DEBLOAT="$(grep -vx 'system/preload' <<< "$SYSTEM_DEBLOAT")"
 SYSTEM_DEBLOAT+="
 system/preload/CustomizedSogouIME
 system/preload/PhotoEditor_AIFull
-system/preload/SamsungMagnifier3
 system/preload/SamsungPayStub
-system/preload/SAssistant_downloadable
-system/preload/SearchWidgetAPP
-system/preload/SmartSwitchAgent
-system/preload/SmartSwitchStub
-system/preload/ThemeStore
 system/preload/VideoEditorLite_Dream_N
-system/preload/VideoTrimmer
 system/preload/VisionIntelligence3.7
 "
 
