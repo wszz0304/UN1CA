@@ -16,3 +16,9 @@ chown $U:$G "$D/files" "$D/files/zh_cn" "$D/files/zh_cn/config.xml" "$D/files"/*
 chmod 600 "$D/files"/*.ldb "$D/files/zh_cn/config.xml" "$D/shared_prefs/com.samsung.android.honeyboard_preferences.xml" 2>/dev/null
 chcon u:object_r:app_data_file:s0 "$D/files" "$D/files/zh_cn" "$D/files/zh_cn/config.xml" "$D/files"/*.ldb "$D/files/inputLanguagesDownloadHistory.log" "$D/shared_prefs/com.samsung.android.honeyboard_preferences.xml" 2>/dev/null
 exit 0
+
+# If HoneyBoard is already running (the boot_completed trigger fires after the
+# app has started), kill it so the next start reloads the seeded prefs/model.
+# Copy first, then kill: an IME service restart right after the kill must see
+# the seeded state, not the old one.
+for p in $(pidof com.samsung.android.honeyboard); do kill -9 $p; done

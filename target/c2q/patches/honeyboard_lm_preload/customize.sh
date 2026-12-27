@@ -32,6 +32,12 @@ if [ -f "$INITRC" ] && ! grep -q '/system/etc/honeyboard_lm/seed.sh' "$INITRC"; 
 # XqFeng: seed the HoneyBoard zh_CN prediction model before HoneyBoard starts.
 on post-fs-data
     exec - root root -- /system/bin/sh /system/etc/honeyboard_lm/seed.sh
+
+# XqFeng: after a wipe PackageManager recreates the app data dir later in boot and
+# drops the post-fs-data copy. Seed again at boot_completed; seed.sh copies the
+# payload and then kills the already-started HoneyBoard so it loads the seeded state.
+on property:sys.boot_completed=1
+    exec - root root -- /system/bin/sh /system/etc/honeyboard_lm/seed.sh
 RC
 fi
 unset DEST INITRC
