@@ -29,15 +29,19 @@ INITRC="$WORK_DIR/system/system/etc/init/hw/init.usb.rc"
 if [ -f "$INITRC" ] && ! grep -q '/system/etc/honeyboard_lm/seed.sh' "$INITRC"; then
     cat >> "$INITRC" <<'RC'
 
-# XqFeng: seed the HoneyBoard zh_CN prediction model before HoneyBoard starts.
-on post-fs-data
-    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/honeyboard_lm/seed.sh
+# XqFeng: seed the HoneyBoard zh_CN prediction model after boot. init's exec
+# action did not run here (neither '-' nor u:r:su:s0 seclabel), so use a
+# oneshot service. It copies the payload and kills the already-started HoneyBoard
+# so its next start loads the seeded state.
+service honeyboard_lm_seed /system/bin/sh /system/etc/honeyboard_lm/seed.sh
+    class late_start
+    user root
+    group root
+    oneshot
+    seclabel u:r:su:s0
 
-# XqFeng: after a wipe PackageManager recreates the app data dir later in boot and
-# drops the post-fs-data copy. Seed again at boot_completed; seed.sh copies the
-# payload and then kills the already-started HoneyBoard so it loads the seeded state.
 on property:sys.boot_completed=1
-    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/honeyboard_lm/seed.sh
+    start honeyboard_lm_seed
 RC
 fi
 unset DEST INITRC
