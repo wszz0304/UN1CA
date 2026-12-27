@@ -1,47 +1,7 @@
 # Adapted from ssch71/ArtisanROM; resource IDs and obfuscated names follow the donor.
 DECODE_APK "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk"
 
-LOG "- Enabling navigation bar type settings step"
 SETUPWIZARD_APK="$APKTOOL_DIR/system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk"
-# XqFeng: find returns files in inode order, so picking "the first hit" used to
-# depend on how the tree was unpacked. Sort the hits so the same donor always
-# resolves to the same file, and skip the edit with an error instead of failing
-# the whole build when the step no longer exists.
-NAV_STEP_FILE="$(find "$SETUPWIZARD_APK" -type f -name '*.smali' \
-    -exec grep -lF '"navigationbar_setting"' {} + \
-    | grep -v '/com/sec/android/app/SecSetupWizard/SecSetupWizardActivity.smali$' \
-    | LC_ALL=C sort | sed -n '1p')"
-if [ -z "$NAV_STEP_FILE" ]; then
-    LOGE "No smali defines the navigationbar_setting step, skipping that patch"
-else
-    NAV_STEP_METHOD="$(awk '/^\.method/{method=$0} /"navigationbar_setting"/{print method; exit}' "$NAV_STEP_FILE" \
-        | sed -E 's/^\.method ([^ ]+ )*//')"
-    NAV_STEP_FILE="${NAV_STEP_FILE//$SETUPWIZARD_APK\//}"
-    SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
-        "$NAV_STEP_FILE" "replace" \
-        "$NAV_STEP_METHOD" \
-        "navigationbar_setting" \
-        "this_string_does_not_exist" \
-        > /dev/null
-    unset NAV_STEP_METHOD
-fi
-SETUPWIZARD_ACTIVITY="smali/com/sec/android/app/SecSetupWizard/SecSetupWizardActivity.smali"
-if [ -f "$SETUPWIZARD_APK/$SETUPWIZARD_ACTIVITY" ]; then
-    SETUPWIZARD_ACTIVITY_METHOD="$(awk '/^\.method/{method=$0} /"navigationbar_setting"/{print method; exit}' \
-        "$SETUPWIZARD_APK/$SETUPWIZARD_ACTIVITY" | sed -E 's/^\.method ([^ ]+ )*//')"
-    if [ -z "$SETUPWIZARD_ACTIVITY_METHOD" ]; then
-        LOGE "SecSetupWizardActivity no longer references navigationbar_setting, skipping that patch"
-    else
-        SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
-            "$SETUPWIZARD_ACTIVITY" "replace" \
-            "$SETUPWIZARD_ACTIVITY_METHOD" \
-            "navigationbar_setting" \
-            "this_string_does_not_exist" \
-            > /dev/null
-    fi
-    unset SETUPWIZARD_ACTIVITY_METHOD
-fi
-unset NAV_STEP_FILE SETUPWIZARD_ACTIVITY
 
 # Samsung ships SecSetupWizardActivity with exported="false". On this AOSP-derived
 # framework that keeps the activity out of the home-activity candidate list, so with
