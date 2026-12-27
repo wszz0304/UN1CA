@@ -57,7 +57,11 @@ for ACTIVITY_TASK_PKG in $ACTIVITY_TASK_PKGS; do
     ACTIVITY_TASK_XML="$(grep -l "package=\"$ACTIVITY_TASK_PKG\"" \
         "$WORK_DIR/system/system/etc/permissions"/privapp-permissions-*.xml 2>/dev/null | head -1)"
     if [ -z "$ACTIVITY_TASK_XML" ] && [ "$ACTIVITY_TASK_PKG" = "com.android.systemui" ]; then
-        ACTIVITY_TASK_XML="$WORK_DIR/system/system/etc/permissions/privapp-permissions-com.android.systemui.xml"
+        # SystemUI is a system_ext app (its APK is /system/system_ext/priv-app/...),
+        # so checkPrivilegedPermissionAllowlist() only reads the system_ext allowlist
+        # (SystemConfig keeps one allowlist per partition). The /system copy did
+        # NOT restore the grant and SystemUI kept crash-looping (20261227-1344).
+        ACTIVITY_TASK_XML="$WORK_DIR/system/system/system_ext/etc/permissions/privapp-permissions-com.android.systemui.xml"
         cat > "$ACTIVITY_TASK_XML" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <permissions>
@@ -66,7 +70,7 @@ for ACTIVITY_TASK_PKG in $ACTIVITY_TASK_PKGS; do
     </privapp-permissions>
 </permissions>
 XML
-        SET_METADATA "system" "system/etc/permissions/privapp-permissions-com.android.systemui.xml" 0 0 644 "u:object_r:system_file:s0" || return 1
+        SET_METADATA "system" "system/system_ext/etc/permissions/privapp-permissions-com.android.systemui.xml" 0 0 644 "u:object_r:system_file:s0" || return 1
     fi
     [ -n "$ACTIVITY_TASK_XML" ] || continue
     if ! grep -q "android.permission.MANAGE_ACTIVITY_TASKS" "$ACTIVITY_TASK_XML"; then
