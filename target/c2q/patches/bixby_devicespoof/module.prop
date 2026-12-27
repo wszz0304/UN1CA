@@ -1,6 +1,0 @@
-id=bixby_devicespoof
-name=DeviceSpoof for Bixby
-version=1.0.0
-versionCode=1
-author=XqFeng
-description=Ships the DeviceSpoof config app plus its Zygisk module and Zygisk Next in /system/preload, so Bixby can be given the SM-S9280 identity without touching the global build properties.

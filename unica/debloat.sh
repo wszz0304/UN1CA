@@ -40,7 +40,7 @@ etc/init/vendor_flash_recovery.rc
 
 # PDP apps
 # Listed one by one instead of the whole system/preload folder: the c2q port
-# copies its own payloads (Samsung Notes, Weather, DeviceSpoof) into preload
+# copies its own payloads (Samsung Notes, Weather) into preload
 # before this file is sourced, and a blanket rule would wipe them.
 SYSTEM_DEBLOAT+="
 system/preload/PhotoEditor_AIFull
