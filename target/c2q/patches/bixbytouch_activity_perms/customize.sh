@@ -33,3 +33,44 @@ fi
 grep -q "android.permission.MANAGE_ACTIVITY_TASKS" "$PRIV_PERMS" || ABORT "failed to add MANAGE_ACTIVITY_TASKS to the privapp allowlist"
 
 unset FW_MANIFEST PRIV_PERMS
+
+# XqFeng: making MANAGE_ACTIVITY_TASKS "privileged" also makes the platform
+# enforce the privapp allowlist for every privileged app that used to get it by
+# signature. That revoked it from SystemUI (getTaskOrganizerController ->
+# SecurityException in SystemUIInitializer -> SystemUI crash loop), Launcher and
+# several Samsung services. Allowlist the same permission for every requester
+# that lost it (20261227-0740 build: 10 packages granted=true -> 0 after the
+# change). SystemUI had no privapp allowlist file, so create one.
+ACTIVITY_TASK_PKGS="
+com.android.systemui
+com.sec.android.app.launcher
+com.samsung.android.app.telephonyui
+com.sec.android.app.safetyassurance
+com.samsung.android.aremoji
+com.samsung.android.earthquakewarning
+com.samsung.android.smartcopywriting
+com.samsung.android.inputshare
+com.samsung.android.service.aircommand
+com.samsung.android.vdc
+"
+for ACTIVITY_TASK_PKG in $ACTIVITY_TASK_PKGS; do
+    ACTIVITY_TASK_XML="$(grep -l "package=\"$ACTIVITY_TASK_PKG\"" \
+        "$WORK_DIR/system/system/etc/permissions"/privapp-permissions-*.xml 2>/dev/null | head -1)"
+    if [ -z "$ACTIVITY_TASK_XML" ] && [ "$ACTIVITY_TASK_PKG" = "com.android.systemui" ]; then
+        ACTIVITY_TASK_XML="$WORK_DIR/system/system/etc/permissions/privapp-permissions-com.android.systemui.xml"
+        cat > "$ACTIVITY_TASK_XML" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="com.android.systemui">
+        <permission name="android.permission.MANAGE_ACTIVITY_TASKS"/>
+    </privapp-permissions>
+</permissions>
+XML
+        SET_METADATA "system" "system/etc/permissions/privapp-permissions-com.android.systemui.xml" 0 0 644 "u:object_r:system_file:s0" || return 1
+    fi
+    [ -n "$ACTIVITY_TASK_XML" ] || continue
+    if ! grep -q "android.permission.MANAGE_ACTIVITY_TASKS" "$ACTIVITY_TASK_XML"; then
+        sed -i 's|</privapp-permissions>|        <permission name="android.permission.MANAGE_ACTIVITY_TASKS"/>\n    </privapp-permissions>|' "$ACTIVITY_TASK_XML"
+    fi
+done
+unset ACTIVITY_TASK_PKGS ACTIVITY_TASK_PKG ACTIVITY_TASK_XML
