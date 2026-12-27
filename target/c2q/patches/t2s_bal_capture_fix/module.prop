@@ -1,0 +1,6 @@
+id=t2s_bal_capture_fix
+name=Bixby Touch background-start and screenshot exemption
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Allows com.samsung.android.bixbytouch (uid 10158) through the background activity start check and WindowManagerService.takeScreenshotToTargetWindowFromCapture's READ_FRAME_BUFFER gate, so the long-press Circle to Search can open and capture the screen.

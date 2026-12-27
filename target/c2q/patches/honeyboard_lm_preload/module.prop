@@ -1,0 +1,6 @@
+id=honeyboard_lm_preload
+name=HoneyBoard zh_CN prediction model preload
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Seeds the downloaded Simplified Chinese prediction model (2 .ldb + zh_cn/config.xml + download history + prefs snapshot) into HoneyBoard app data at post-fs-data.
