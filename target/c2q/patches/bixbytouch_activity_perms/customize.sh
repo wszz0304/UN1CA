@@ -52,6 +52,13 @@ com.samsung.android.smartcopywriting
 com.samsung.android.inputshare
 com.samsung.android.service.aircommand
 com.samsung.android.vdc
+com.samsung.android.app.spage
+com.android.shell
+com.samsung.android.call.plugin
+com.samsung.android.smartmeeting
+com.samsung.android.smartsuggestions
+com.samsung.android.callassistant
+com.sec.android.app.camera
 "
 for ACTIVITY_TASK_PKG in $ACTIVITY_TASK_PKGS; do
     ACTIVITY_TASK_XML="$(grep -l "package=\"$ACTIVITY_TASK_PKG\"" \
@@ -73,8 +80,20 @@ XML
         SET_METADATA "system" "system/system_ext/etc/permissions/privapp-permissions-com.android.systemui.xml" 0 0 644 "u:object_r:system_file:s0" || return 1
     fi
     [ -n "$ACTIVITY_TASK_XML" ] || continue
-    if ! grep -q "android.permission.MANAGE_ACTIVITY_TASKS" "$ACTIVITY_TASK_XML"; then
-        sed -i 's|</privapp-permissions>|        <permission name="android.permission.MANAGE_ACTIVITY_TASKS"/>\n    </privapp-permissions>|' "$ACTIVITY_TASK_XML"
-    fi
+    # Check the package's own <privapp-permissions> block. A plain grep over the
+    # whole file is fooled by a <signature-permissions> block that also lists the
+    # permission (e.g. com.samsung.android.inputshare), and a file may hold many
+    # packages (privapp-permissions-platform.xml).
+    python3 - "$ACTIVITY_TASK_XML" "$ACTIVITY_TASK_PKG" <<'PY'
+import re, sys
+path, pkg = sys.argv[1], sys.argv[2]
+s = open(path, encoding='utf-8').read()
+m = re.search(r'<privapp-permissions\b[^>]*package="' + re.escape(pkg) + r'"[^>]*>.*?</privapp-permissions>', s, re.S)
+if m and 'MANAGE_ACTIVITY_TASKS' not in m.group(0):
+    blk = m.group(0)
+    i = blk.rfind('</privapp-permissions>')
+    s = s[:m.start()] + blk[:i] + '        <permission name="android.permission.MANAGE_ACTIVITY_TASKS"/>\n    ' + blk[i:] + s[m.end():]
+    open(path, 'w', encoding='utf-8').write(s)
+PY
 done
 unset ACTIVITY_TASK_PKGS ACTIVITY_TASK_PKG ACTIVITY_TASK_XML
