@@ -1,0 +1,6 @@
+id=aidrawing_entry
+name=AI drawing (绘图助手) Advanced-features entry
+version=1.0.0
+versionCode=1
+author=XqFeng
+description=Forces AiDrawingRune.getSUPPORT_CAPTURE_DRAWING_ASSIST() to true so the smartcapture GalaxyAiGuideProvider dynamic Settings entry key_air_command (绘图助手, hidden when AI_VERSION >= 20251) is visible in Advanced features.
