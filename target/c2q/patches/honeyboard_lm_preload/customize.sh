@@ -30,18 +30,30 @@ if [ -f "$INITRC" ] && ! grep -q '/system/etc/honeyboard_lm/seed.sh' "$INITRC"; 
     cat >> "$INITRC" <<'RC'
 
 # XqFeng: seed the HoneyBoard zh_CN prediction model after boot. init's exec
-# action did not run here (neither '-' nor u:r:su:s0 seclabel), so use a
-# oneshot service. It copies the payload and kills the already-started HoneyBoard
-# so its next start loads the seeded state.
+# action did not run here (neither '-' nor u:r:su:s0 seclabel).
+# 2026-12-28: a KernelSU module service.sh that waits for sys.boot_completed
+# and then runs seed.sh DOES work (candidates 200 verified on device). That
+# proves the timing (boot_completed) and script are right, so the earlier
+# failure is the init service itself - most likely the seclabel u:r:su:s0
+# transition. Drop it (runs in the default init domain) and add a second
+# variant with the shell domain as a probe. Both are idempotent; seed.sh
+# writes a log marker to /data/local/tmp/hb_seed.log and setprop hbseed.state.
 service honeyboard_lm_seed /system/bin/sh /system/etc/honeyboard_lm/seed.sh
     class late_start
     user root
     group root
     oneshot
-    seclabel u:r:su:s0
+
+service honeyboard_lm_seed_shell /system/bin/sh /system/etc/honeyboard_lm/seed.sh
+    class late_start
+    user root
+    group root
+    oneshot
+    seclabel u:r:shell:s0
 
 on property:sys.boot_completed=1
     start honeyboard_lm_seed
+    start honeyboard_lm_seed_shell
 RC
 fi
 unset DEST INITRC
